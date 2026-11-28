@@ -37,7 +37,7 @@
   - `backend/` = user only (`handlers/` → `services/` → `data/`, plus `lib/`, `db/`, `scripts/`). Also `package.json`, `.env.local`, Vercel deploys.
   - `shared/types.ts`, `shared/validation.ts`, `docs/CONTRACT.md` = owned by the user, read-only for the friend; change together and tell the teammate.
   - `app/` holds only 1-line **connector** files (Next.js needs URLs there): `app/x/page.tsx` → `export { default } from "@/frontend/pages/XPage"`; `app/api/x/route.ts` → `export { GET } from "@/backend/handlers/x"`. No logic in `app/`.
-- Role guides: `docs/BACKEND_PLAN.md` (user) and `docs/FRONTEND_PLAN.md` (friend). Read the matching plan before working on that side.
+- The original build plans (`docs/BACKEND_PLAN.md`, `docs/FRONTEND_PLAN.md`) were removed on 28 Nov after the build was finished; they stay in git history. The rules they held now live in the code, `docs/CONTRACT.md` and `docs/DESIGN.md`.
 - Next.js 16 has breaking changes: follow AGENTS.md and check `node_modules/next/dist/docs/` before writing Next-specific code.
 
 @AGENTS.md
@@ -54,7 +54,7 @@
 **Secure Examination Management System** (roles: admin, examiner, candidate). Full brief: `docs/PROBLEM_STATEMENT.md`.
 - **We do NOT follow the clock times in the plans**; follow stage order only. The 8:00 PM deadline is the only hard time.
 - `backend/db/schema.sql` may change as we build (keep file, Supabase, DESIGN.md, types and CONTRACT in sync).
-- Final plans (these win over older docs): `docs/BACKEND_PLAN.md` (user) and `docs/FRONTEND_PLAN.md` (friend).
+- Source of truth now: `docs/CONTRACT.md` (API), `docs/DESIGN.md` (design and rules), `backend/db/schema.sql` (database).
 - Contract (treat as law; change only together, in one commit): `docs/CONTRACT.md` + `shared/types.ts` + `backend/db/schema.sql`.
 - Innovation challenges chosen: **5.3 failure-resilient exams** + **5.2 fairness of randomized papers**.
 

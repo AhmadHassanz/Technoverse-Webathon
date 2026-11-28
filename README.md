@@ -96,4 +96,3 @@ docs/       problem statement, contract, plans, design
 - [`docs/PROBLEM_STATEMENT.md`](docs/PROBLEM_STATEMENT.md): the official brief
 - [`docs/CONTRACT.md`](docs/CONTRACT.md): every API endpoint, error code and validation rule
 - [`docs/DESIGN.md`](docs/DESIGN.md): requirements analysis, ambiguities, database design, architecture, technology choices, performance
-- [`docs/BACKEND_PLAN.md`](docs/BACKEND_PLAN.md) and [`docs/FRONTEND_PLAN.md`](docs/FRONTEND_PLAN.md): build plans
