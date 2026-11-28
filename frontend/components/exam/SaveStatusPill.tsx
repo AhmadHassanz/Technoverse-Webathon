@@ -19,8 +19,12 @@ export function SaveStatusPill({ state, pending, className, compact }: { state: 
       aria-live="polite"
       className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[0.75rem] font-semibold", map.cls, className)}
     >
-      <Icon className={cn("size-3.5", (state === "saving" || state === "reconnecting") && "animate-spin")} aria-hidden />
-      {map.text}
+      {/* Keyed by state: when the state changes, the new icon and text give a short "swap" so the
+          change is noticed. The live region itself stays mounted, so screen readers still announce it. */}
+      <span key={state} className="animate-swap inline-flex items-center gap-1.5">
+        <Icon className={cn("size-3.5", (state === "saving" || state === "reconnecting") && "animate-spin")} aria-hidden />
+        {map.text}
+      </span>
     </p>
   );
 }
