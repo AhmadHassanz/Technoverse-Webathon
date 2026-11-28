@@ -7,7 +7,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Activity,
@@ -27,19 +27,13 @@ import {
 import { roleHome, useAuth } from "@/frontend/lib/auth";
 import { Logo } from "@/frontend/components/shell/AppShell";
 import { cn } from "@/frontend/lib/utils";
+import { useCinematicScroll } from "@/frontend/lib/cinematic";
 
 const NAV = [
   { label: "How it works", href: "#how" },
   { label: "Platform", href: "#platform" },
   { label: "Roles", href: "#roles" },
   { label: "FAQ", href: "#faq" },
-];
-
-const FACTS = [
-  { value: "3", label: "Roles, each with its own workspace" },
-  { value: "3", label: "Question types, auto and hand graded" },
-  { value: "45 s", label: "Heartbeat window for the live monitor" },
-  { value: "600 s", label: "Most time an outage can give back" },
 ];
 
 const STEPS = [
@@ -94,11 +88,38 @@ const FAQS = [
 const WRAP = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
 
 const MOTION_CSS = `
-@keyframes drift { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
-.drift-a { animation: drift 7s ease-in-out infinite; }
-.drift-b { animation: drift 8s ease-in-out -3s infinite; }
-@media (prefers-reduced-motion: reduce) { .drift-a, .drift-b { animation: none; } }
+/* Hero headline: each word rises from below its own clipped box, once, on first paint.
+   Pure CSS, so it needs no script and never flickers. The padding keeps descenders. */
+@keyframes word-rise { from { transform: translateY(110%); } to { transform: none; } }
+.split-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
+.split-word { display: inline-block; animation: word-rise .95s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i) * 60ms + 80ms); }
+@media (prefers-reduced-motion: reduce) { .split-word { animation: none; } }
+
+/* Lenis smooth scroll */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
 `;
+
+/** A heading split into masked words that rise in one by one.
+ *  Screen readers get the sentence once, from the hidden copy. */
+function Words({ text }: { text: string }) {
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      {text.split(" ").map((w, i) => (
+        <Fragment key={i}>
+          {i > 0 && " "}
+          <span className="split-mask" aria-hidden>
+            <span className="split-word" style={{ "--i": i } as React.CSSProperties}>
+              {w}
+            </span>
+          </span>
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 /* ------------------------------------------------------------------ */
 
@@ -119,20 +140,6 @@ function Pill({ href, children, tone = "light", className }: { href: string; chi
   );
 }
 
-function PixelChip({ label, className }: { label: string; className?: string }) {
-  return (
-    <div className={cn("pointer-events-none absolute hidden items-center gap-3 lg:flex", className)} aria-hidden>
-      <span className="grid size-16 place-items-center rounded-full border border-dashed border-night-mute/60">
-        <span className="grid grid-cols-3 gap-[3px]">
-          {Array.from({ length: 9 }).map((_, i) => (
-            <span key={i} className={cn("size-[7px] rounded-[1px] bg-lime", i % 4 === 0 ? "opacity-30" : "opacity-80")} />
-          ))}
-        </span>
-      </span>
-      <span className="num rounded-[6px] bg-night-2 px-2 py-1 text-[0.8125rem] text-night-mute">{label}</span>
-    </div>
-  );
-}
 
 /* ---------- the tour's visuals: product pieces built in markup ---------- */
 
@@ -243,6 +250,8 @@ export default function HomePage() {
   const [menu, setMenu] = useState(false);
   const [open, setOpen] = useState(0);
   const [tab, setTab] = useState<TourKey>("resilience");
+  const rootRef = useRef<HTMLDivElement>(null);
+  useCinematicScroll(rootRef);
 
   useEffect(() => {
     if (!loading && me) router.replace(roleHome(me.role));
@@ -252,7 +261,7 @@ export default function HomePage() {
   const Visual = VISUALS[active.key];
 
   return (
-    <div className="min-h-screen bg-parchment text-ink">
+    <div ref={rootRef} className="min-h-screen bg-parchment text-ink">
       <style>{MOTION_CSS}</style>
 
       {/* ============ NAV ============ */}
@@ -307,19 +316,17 @@ export default function HomePage() {
 
       {/* ============ HERO (charcoal stage) ============ */}
       <section className="glow-iris relative overflow-hidden pb-[24vw] text-lime sm:pb-48 lg:pb-60">
-        <div className="bg-dots-night pointer-events-none absolute inset-0" aria-hidden />
-        <div className="bg-dots-night pointer-events-none absolute inset-0 -scale-x-100" aria-hidden />
-        <PixelChip label="saved" className="drift-a left-[7%] top-[52%]" />
-        <PixelChip label="back online" className="drift-b right-[6%] top-[22%] flex-row-reverse" />
+        {/* one dot layer that moves slower than the page; taller than the section so no edge shows */}
+        <div data-parallax="-0.12" className="bg-dots-night pointer-events-none absolute inset-x-0 top-0 bottom-[-30%]" aria-hidden />
 
         <div className={cn(WRAP, "relative pt-20 text-center sm:pt-24")}>
-          <h1 className="display animate-rise mx-auto max-w-[900px] text-balance text-[clamp(2.7rem,6.4vw,5rem)] leading-[1.02] text-lime">
-            Exams that let <span className="text-gradient">knowledge</span> speak
+          <h1 className="display mx-auto max-w-[900px] text-balance text-[clamp(2.7rem,6.4vw,5rem)] leading-[1.02] text-lime">
+            <Words text="Exams that let knowledge speak" />
           </h1>
-          <p className="animate-rise mx-auto mt-6 max-w-[520px] text-[1.125rem] leading-relaxed text-night-mute [animation-delay:80ms]">
+          <p className="animate-rise mx-auto mt-6 max-w-[520px] text-[1.125rem] leading-relaxed text-night-mute [animation-delay:400ms]">
             Secure online exams that survive bad Wi-Fi and grade every paper fairly.
           </p>
-          <div className="animate-rise mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row [animation-delay:160ms]">
+          <div className="animate-rise mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row [animation-delay:480ms]">
             <Pill href="/login">
               Log in to ExamCore <ArrowRight className="size-4" />
             </Pill>
@@ -331,8 +338,8 @@ export default function HomePage() {
       </section>
 
       {/* ============ SIGNATURE: the real workspace, straddling stage and paper ============ */}
-      <div className={cn(WRAP, "relative z-10 -mt-[20vw] sm:-mt-36 lg:-mt-48")}>
-        <figure className="animate-rise overflow-hidden rounded-[18px] border border-line bg-surface p-1.5 shadow-pop [animation-delay:240ms] sm:rounded-[22px] sm:p-2">
+      <div className={cn(WRAP, "animate-rise relative z-10 -mt-[20vw] sm:-mt-36 lg:-mt-48 [animation-delay:560ms]")}>
+        <figure data-hero-media className="overflow-hidden rounded-[18px] border border-line bg-surface p-1.5 shadow-pop sm:rounded-[22px] sm:p-2">
           <Image
             src="/landing/workspace.png"
             alt="The ExamCore exam workspace: a question with four options, the server timer, the save status and the question navigator."
@@ -344,46 +351,36 @@ export default function HomePage() {
         </figure>
       </div>
 
-      {/* ============ FACTS ============ */}
-      <section className={cn(WRAP, "pt-24 sm:pt-32")}>
-        <div className="grid gap-1.5 rounded-[20px] border border-line bg-paper p-1.5 lg:grid-cols-[minmax(0,1.15fr)_repeat(4,minmax(0,1fr))]">
-          <div className="flex flex-col justify-end p-6 sm:p-7">
-            <h2 className="display text-[2rem] leading-[1.08]">Built for exam day</h2>
-          </div>
-          <div className="grid grid-cols-2 gap-1.5 lg:contents">
-            {FACTS.map((f) => (
-              <div key={f.label} className="flex min-h-[170px] flex-col justify-between rounded-[14px] border border-line bg-surface p-5 sm:p-6">
-                <p className="display text-[2.6rem] leading-none">{f.value}</p>
-                <p className="mt-6 text-[0.875rem] leading-snug text-mute">{f.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ============ HOW IT WORKS ============ */}
+      {/* The heading holds still on wide screens while the four step cards pile up beside it. */}
       <section id="how" className={cn(WRAP, "scroll-mt-20 pt-28 sm:pt-36")}>
-        <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
-          <h2 className="display display-lg max-w-[520px]">From question bank to verified report</h2>
-          <p className="max-w-[480px] text-[1.0625rem] leading-relaxed text-mute lg:justify-self-end">
-            One flow for the whole exam, with the hard parts handled for you: the clock, the network and fairness.
-          </p>
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <h2 className="display display-lg max-w-[520px]">From question bank to verified report</h2>
+            <p className="mt-6 max-w-[440px] text-[1.0625rem] leading-relaxed text-mute">
+              One flow for the whole exam, with the hard parts handled for you: the clock, the network and fairness.
+            </p>
+          </div>
+          <ol data-stack className="space-y-6">
+            {STEPS.map(({ icon: Icon, title, text }, i) => (
+              <li
+                key={title}
+                data-stack-card
+                style={{ top: `calc(6rem + ${i * 1.25}rem)` }}
+                className="sticky flex min-h-50 origin-top flex-col rounded-[22px] border border-line bg-surface p-7 shadow-pop sm:p-9"
+              >
+                <div data-stack-body className="flex flex-1 flex-col">
+                  <div className="flex items-center justify-between">
+                    <span className="num text-[0.8125rem] text-mute">0{i + 1} / 0{STEPS.length}</span>
+                    <Icon className="size-5 text-mute" strokeWidth={1.6} />
+                  </div>
+                  <h3 className="display mt-auto pt-10 text-[2.2rem] leading-none">{title}</h3>
+                  <p className="mt-3 max-w-[440px] text-[1rem] leading-relaxed text-mute">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
-        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map(({ icon: Icon, title, text }, i) => (
-            <li
-              key={title}
-              className="rounded-[18px] border border-line bg-surface p-6 transition-[border-color,transform] duration-300 ease-out hover:-translate-y-1 hover:border-line-strong"
-            >
-              <div className="flex items-center justify-between">
-                <Icon className="size-5 text-mute" strokeWidth={1.6} />
-                <span className="num text-[0.8125rem] text-mute">0{i + 1}</span>
-              </div>
-              <h3 className="display mt-10 text-[1.6rem]">{title}</h3>
-              <p className="mt-2 text-[0.9375rem] leading-relaxed text-mute">{text}</p>
-            </li>
-          ))}
-        </ol>
       </section>
 
       {/* ============ PLATFORM TOUR (charcoal stage, tabs) ============ */}
@@ -480,9 +477,8 @@ export default function HomePage() {
       <section className={cn(WRAP, "pt-28 sm:pt-36")}>
         <div className="glow-iris relative overflow-hidden rounded-[24px] px-6 py-20 text-center text-lime sm:py-28">
           <div className="bg-dots-night pointer-events-none absolute inset-0" aria-hidden />
-          <div className="bg-dots-night pointer-events-none absolute inset-0 -scale-x-100" aria-hidden />
           <h2 className="display relative mx-auto max-w-[720px] text-balance text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1.05] text-lime">
-            Run exams that <span className="text-gradient">hold up</span> under pressure
+            Run exams that hold up under pressure
           </h2>
           <div className="relative mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Pill href="/login">
