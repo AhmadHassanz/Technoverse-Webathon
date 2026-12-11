@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/frontend/lib/utils";
 import {
   ArrowLeft,
+  ChevronLeft,
   ChevronRight,
   CircleAlert,
   FileText,
@@ -12,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { Button, type ButtonProps } from "./button";
+import { CountUp } from "@/frontend/components/motion";
 
 // Re-exported so pages can import every UI piece from "@/frontend/components/ui".
 export { Button };
@@ -61,7 +63,7 @@ export function Field({
 }
 
 const fieldBase =
-  "w-full rounded-[10px] border border-line bg-surface px-3.5 text-[0.9375rem] text-ink transition-[border-color,box-shadow] placeholder:text-mute/70 hover:border-line-strong focus:border-ink/50 focus:shadow-[0_0_0_4px_var(--tint)] focus:outline-none disabled:cursor-not-allowed disabled:bg-sand/40 disabled:text-mute aria-[invalid=true]:border-danger aria-[invalid=true]:focus:outline-danger/40";
+  "w-full rounded-[10px] border border-line bg-surface px-3.5 text-[0.9375rem] text-ink transition-[border-color,box-shadow] placeholder:text-mute hover:border-line-strong focus:border-ink/50 focus:shadow-[0_0_0_4px_var(--tint)] focus:outline-none disabled:cursor-not-allowed disabled:bg-sand/40 disabled:text-mute aria-[invalid=true]:border-danger aria-[invalid=true]:focus:outline-danger/40";
 
 export function Input({
   className,
@@ -227,7 +229,7 @@ export function Badge({
   );
 }
 
-export function StatusBadge({ status }: { status: string }) {
+export function StatusBadge({ status, className }: { status: string; className?: string }) {
   const map: Record<string, { tone: Parameters<typeof Badge>[0]["tone"]; label?: string }> = {
     draft: { tone: "neutral" },
     published: { tone: "tint" },
@@ -238,6 +240,7 @@ export function StatusBadge({ status }: { status: string }) {
     auto_submitted: { tone: "warning" },
     graded: { tone: "success" },
     not_started: { tone: "neutral", label: "not started" },
+    missed: { tone: "neutral", label: "missed" },
     pending: { tone: "warning" },
     approved: { tone: "success" },
     rejected: { tone: "danger" },
@@ -245,8 +248,18 @@ export function StatusBadge({ status }: { status: string }) {
   const entry = map[status] ?? { tone: "neutral" as const };
   const label = entry.label ?? status.replace(/_/g, " ");
   return (
-    <Badge tone={entry.tone} dot>
+    <Badge tone={entry.tone} dot className={className}>
       {label}
+    </Badge>
+  );
+}
+
+/** Question difficulty, drawn the same way on every screen (bank, exam pool, analytics). */
+export function DifficultyBadge({ level, className }: { level: string; className?: string }) {
+  const tone = level === "hard" ? "danger" : level === "medium" ? "warning" : "success";
+  return (
+    <Badge tone={tone} className={className}>
+      {level}
     </Badge>
   );
 }
@@ -265,18 +278,102 @@ export function StatTile({
   className?: string;
 }) {
   return (
-    <Card className={cn("relative overflow-hidden px-5 py-5 sm:px-6", className)}>
+    <Card className={cn("relative min-w-0 overflow-hidden px-4 py-4 sm:px-6 sm:py-5", className)}>
       <p className="meta-label">{label}</p>
       <p
         className={cn(
           "display mt-3 leading-none text-ink",
-          size === "lg" ? "text-[2.75rem]" : "text-[2.25rem]",
+          size === "lg" ? "text-[2.25rem] sm:text-[2.75rem]" : "text-[1.85rem] sm:text-[2.25rem]",
         )}
       >
         {value}
       </p>
       {note && <p className="mt-3 text-[0.8125rem] leading-snug text-mute">{note}</p>}
     </Card>
+  );
+}
+
+const kpiTones = {
+  neutral: "bg-sand text-ink",
+  tint: "bg-lavender text-lavender-ink",
+  sky: "bg-sky text-sky-ink",
+  // One accent: KPI chips are neutral or Klein-blue tint; red is kept for real problems only.
+  success: "bg-sand text-ink",
+  warning: "bg-lavender text-lavender-ink",
+  danger: "bg-danger-soft text-danger",
+  night: "bg-night text-lime",
+};
+
+/** Dashboard metric card: label + icon chip on top, big number, short note below. */
+export function KpiCard({
+  label,
+  value,
+  note,
+  icon,
+  tone = "neutral",
+  footer,
+  className,
+}: {
+  label: string;
+  value: ReactNode;
+  note?: ReactNode;
+  icon: ReactNode;
+  tone?: keyof typeof kpiTones;
+  footer?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Card className={cn("flex min-w-0 flex-col p-4 sm:p-5", className)}>
+      <div className="flex items-start justify-between gap-3">
+        <p className="meta-label min-w-0 pt-1 leading-snug">{label}</p>
+        <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-[10px] sm:size-10 sm:rounded-[12px] [&_svg]:size-4 sm:[&_svg]:size-[18px]", kpiTones[tone])}>
+          {icon}
+        </span>
+      </div>
+      <p className="display mt-2 text-[2rem] leading-none text-ink sm:text-[2.4rem]">
+        <CountUp value={value} />
+      </p>
+      {note && <p className="mt-2.5 text-[0.8125rem] leading-snug text-mute">{note}</p>}
+      {footer && <div className="mt-4">{footer}</div>}
+    </Card>
+  );
+}
+
+/** Two or more buttons that act as one switch (e.g. grid / list view). */
+export function SegmentedControl<T extends string>({
+  value,
+  onChange,
+  items,
+  label,
+}: {
+  value: T;
+  onChange: (v: T) => void;
+  items: { value: T; label: string; icon?: ReactNode }[];
+  label: string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-line bg-surface p-1">
+      {items.map((it) => {
+        const active = it.value === value;
+        return (
+          <button
+            key={it.value}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            aria-label={it.icon ? it.label : undefined}
+            title={it.icon ? it.label : undefined}
+            onClick={() => onChange(it.value)}
+            className={cn(
+              "inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-2.5 text-[0.8125rem] font-medium transition-colors [&_svg]:size-4",
+              active ? "bg-cobalt text-on-cobalt" : "text-mute hover:bg-sand hover:text-ink",
+            )}
+          >
+            {it.icon ?? it.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -364,6 +461,47 @@ export function Td({
   );
 }
 
+/** "Showing 1–25 of 59 questions" with Previous / Next. `page` is 0-based. */
+export function Pager({
+  page,
+  pageSize,
+  total,
+  noun,
+  onPage,
+  className,
+}: {
+  page: number;
+  pageSize: number;
+  total: number;
+  noun: string;
+  onPage: (page: number) => void;
+  className?: string;
+}) {
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const from = total === 0 ? 0 : page * pageSize + 1;
+  const to = Math.min(total, (page + 1) * pageSize);
+  return (
+    <div className={cn("flex flex-wrap items-center justify-between gap-3", className)}>
+      <p className="text-[0.8125rem] text-mute" aria-live="polite">
+        Showing {from}–{to} of {total} {noun}
+      </p>
+      {pages > 1 && (
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" size="sm" disabled={page <= 0} onClick={() => onPage(page - 1)}>
+            <ChevronLeft className="size-4" /> Previous
+          </Button>
+          <span className="num text-[0.8125rem] text-mute">
+            {page + 1} / {pages}
+          </span>
+          <Button variant="secondary" size="sm" disabled={page >= pages - 1} onClick={() => onPage(page + 1)}>
+            Next <ChevronRight className="size-4" />
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Tabs                                                                */
 /* ------------------------------------------------------------------ */
@@ -387,8 +525,35 @@ export function Tabs<T extends string>({
   onChange: (value: T) => void;
   className?: string;
 }) {
+  // When the bar scrolls sideways (phones), fade the edge that hides more tabs, so it is clear there is more.
+  const bar = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState({ left: false, right: false });
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const update = () =>
+      setMore((m) => {
+        const left = el.scrollLeft > 2;
+        const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+        return m.left === left && m.right === right ? m : { left, right };
+      });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    el.addEventListener("scroll", update, { passive: true });
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("scroll", update);
+    };
+  }, []);
+  const fade = 28;
+  const mask =
+    more.left || more.right
+      ? `linear-gradient(to right, ${more.left ? "transparent" : "#000"} 0, #000 ${more.left ? fade : 0}px, #000 calc(100% - ${more.right ? fade : 0}px), ${more.right ? "transparent" : "#000"} 100%)`
+      : undefined;
   return (
     <div
+      ref={bar}
+      style={mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined}
       className={cn(
         "scrollbar-none flex items-center gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1",
         className,
@@ -416,7 +581,7 @@ export function Tabs<T extends string>({
             {typeof item.count === "number" && (
               <span
                 className={cn(
-                  "num rounded-full px-1.5 py-0.5 text-[0.625rem] leading-none",
+                  "num rounded-full px-1.5 py-0.5 text-[0.6875rem] leading-none",
                   active ? "bg-on-cobalt/15 text-on-cobalt" : "bg-sand text-mute",
                 )}
               >
@@ -694,13 +859,34 @@ export function EmptyState({
   description,
   action,
   className,
+  compact,
 }: {
   icon?: ReactNode;
   title: string;
   description: string;
   action?: ReactNode;
   className?: string;
+  /** One-line version for sections that are simply empty right now. */
+  compact?: boolean;
 }) {
+  if (compact) {
+    return (
+      <div
+        className={cn(
+          "flex items-center gap-3 rounded-[14px] border border-dashed border-line-strong px-4 py-3.5 text-left",
+          className,
+        )}
+      >
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-mute [&_svg]:size-4">
+          {icon ?? <FileText strokeWidth={1.6} />}
+        </span>
+        <span className="min-w-0 text-sm">
+          <span className="font-medium text-ink">{title}</span> <span className="text-mute">{description}</span>
+        </span>
+        {action && <span className="ml-auto shrink-0">{action}</span>}
+      </div>
+    );
+  }
   return (
     <div
       className={cn(

@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, CalendarClock, CircleCheck, Clock3, ClipboardList, FileCheck2, Hourglass } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarClock, CircleCheck, CircleSlash, Clock3, ClipboardList, FileCheck2, Hourglass, Radio, Trophy } from "lucide-react";
 import { PageHeader } from "@/frontend/components/shell/PageHeader";
-import { Card, EmptyState, ErrorState, PageSkeleton, StatusBadge } from "@/frontend/components/ui";
+import { Card, EmptyState, ErrorState, KpiCard, PageSkeleton, StatusBadge } from "@/frontend/components/ui";
 import { useAuth } from "@/frontend/lib/auth";
 import { errorMessage } from "@/frontend/lib/api-client";
 import { countdownLabel, fmtDate, fmtDateTime, fmtTime, fmtTimeRange, greeting } from "@/frontend/lib/format";
@@ -88,14 +88,14 @@ function UpcomingCard({ exam, now }: { exam: CandidateExam; now: number }) {
   return (
     <Card as="article" className="flex flex-col p-5 transition-shadow hover:shadow-pop">
       <div className="flex items-center justify-between gap-3">
-        <span className="flex size-10 items-center justify-center rounded-[12px] bg-tint text-cobalt">
+        <span className="flex size-10 items-center justify-center rounded-[12px] bg-tint text-accent-ink">
           <CalendarClock className="size-5" />
         </span>
         <span className="num rounded-full bg-night px-2.5 py-1 text-[0.6875rem] text-lime" aria-label={`Opens in ${countdownLabel(Date.parse(exam.startAt) - now)}`}>
           in {countdownLabel(Date.parse(exam.startAt) - now)}
         </span>
       </div>
-      <h3 className="display mt-4 text-[1.2rem] leading-snug tracking-[-0.025em]">{exam.title}</h3>
+      <h3 className="mt-4 text-[1rem] font-semibold leading-snug text-ink">{exam.title}</h3>
       <p className="mt-1.5 text-[0.8125rem] text-mute">
         {fmtDate(exam.startAt)}, {fmtTimeRange(exam.startAt, exam.endAt)}
       </p>
@@ -110,18 +110,24 @@ function UpcomingCard({ exam, now }: { exam: CandidateExam; now: number }) {
 }
 
 function CompletedRow({ exam }: { exam: CandidateExam }) {
-  const badge = exam.attempt?.status ?? "not_started";
+  // An exam that closed without an attempt was MISSED: never show it with a success tick.
+  const missed = !exam.attempt;
+  const badge = exam.attempt?.status ?? "missed";
   const canView = exam.resultPublished && exam.attempt;
-  const meta = exam.attempt?.submittedAt ? `Submitted ${fmtDateTime(exam.attempt.submittedAt)}` : exam.blockedReason ?? "Closed";
+  const meta = exam.attempt?.submittedAt
+    ? `Submitted ${fmtDateTime(exam.attempt.submittedAt)}`
+    : `Closed ${fmtDate(exam.endAt)} without an attempt`;
+  const Icon = canView ? Trophy : missed ? CircleSlash : Hourglass;
   const inner = (
     <>
       <span
         className={cn(
           "flex size-10 shrink-0 items-center justify-center rounded-[12px]",
-          canView ? "bg-success-soft text-success" : "bg-sand text-mute",
+          canView ? "bg-tint text-accent-ink" : "bg-sand text-mute",
         )}
+        aria-hidden
       >
-        <CircleCheck className="size-5" />
+        <Icon className="size-5" strokeWidth={1.8} />
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[0.9375rem] font-medium text-ink">{exam.title}</p>
@@ -133,13 +139,11 @@ function CompletedRow({ exam }: { exam: CandidateExam }) {
         <StatusBadge status={badge} />
       </div>
       {canView ? (
-        <span className="inline-flex shrink-0 items-center gap-1 text-[0.8125rem] font-semibold text-cobalt">
+        <span className="inline-flex shrink-0 items-center gap-1 text-[0.8125rem] font-semibold text-accent-ink">
           Result <ArrowUpRight className="size-4" />
         </span>
-      ) : (
-        <span className="hidden shrink-0 text-[0.75rem] text-mute md:block">
-          {exam.attempt ? "Awaiting publication" : "Not taken"}
-        </span>
+      ) : missed ? null : (
+        <span className="hidden shrink-0 text-[0.75rem] text-mute md:block">Result not out yet</span>
       )}
     </>
   );
@@ -164,6 +168,10 @@ export default function CandidateDashboardPage() {
     if (data && window.location.hash === "#results") document.getElementById("results")?.scrollIntoView({ block: "start" });
   }, [data]);
   const published = data?.completed.filter((e) => e.resultPublished && e.attempt).length ?? 0;
+  const nextUp = data?.upcoming.slice().sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt))[0];
+  const taken = data?.completed.filter((e) => e.attempt).length ?? 0;
+  const missedCount = (data?.completed.length ?? 0) - taken;
+  const nothingAhead = data ? data.available.length === 0 && data.upcoming.length === 0 : false;
 
   return (
     <>
@@ -178,50 +186,84 @@ export default function CandidateDashboardPage() {
         <ErrorState onRetry={reload} description={errorMessage(error)} />
       ) : data ? (
         <div className="animate-rise">
-          <div className="mb-8 grid grid-cols-3 gap-2 sm:gap-4">
-            {[
-              { label: "Open now", value: data.available.length },
-              { label: "Upcoming", value: data.upcoming.length },
-              { label: "Results ready", value: published },
-            ].map((s) => (
-              <div key={s.label} className="min-w-0 rounded-[16px] border border-line bg-surface px-2.5 py-3.5 sm:px-5">
-                <p className="display text-[1.75rem] leading-none tracking-[-0.04em]">{String(s.value).padStart(2, "0")}</p>
-                <p className="mt-1.5 text-[0.75rem] leading-tight text-mute sm:text-[0.8125rem]">{s.label}</p>
-              </div>
-            ))}
+          <div className="mb-10 grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
+            <KpiCard
+              label="Open now"
+              value={data.available.length}
+              icon={<Radio />}
+              tone={data.available.length ? "night" : "neutral"}
+              note={data.available.length ? "Ready to start" : "Nothing open"}
+            />
+            <KpiCard
+              label="Upcoming"
+              value={data.upcoming.length}
+              icon={<CalendarClock />}
+              tone="tint"
+              note={nextUp ? `Next in ${countdownLabel(Date.parse(nextUp.startAt) - now)}` : "None scheduled"}
+            />
+            <KpiCard
+              label="Taken"
+              value={taken}
+              icon={<CircleCheck />}
+              tone="success"
+              note={missedCount ? `${missedCount} missed` : data.completed.length ? "None missed" : "Nothing finished yet"}
+            />
+            <KpiCard
+              label="Results ready"
+              value={published}
+              icon={<Trophy />}
+              tone="sky"
+              note={published ? "Open them below" : "Awaiting publication"}
+            />
           </div>
 
-          <SectionTitle title="Available now" count={data.available.length}>
-            {data.available.length ? (
-              <div className="space-y-4">
-                {data.available.map((e) => (
-                  <LiveCard key={e.examId} exam={e} now={now} />
-                ))}
-              </div>
-            ) : (
+          {nothingAhead ? (
+            // Both empty: one quiet line instead of two big empty boxes that push the results off screen.
+            <SectionTitle title="Coming up">
               <EmptyState
-                icon={<ClipboardList className="size-5" strokeWidth={1.8} />}
-                title="Nothing open right now"
-                description="When an exam you are enrolled in opens, it appears here."
+                compact
+                icon={<ClipboardList strokeWidth={1.8} />}
+                title="Nothing open or scheduled."
+                description="New exams appear here as soon as your examiner publishes them."
               />
-            )}
-          </SectionTitle>
+            </SectionTitle>
+          ) : (
+            <>
+              <SectionTitle title="Available now" count={data.available.length}>
+                {data.available.length ? (
+                  <div className="space-y-4">
+                    {data.available.map((e) => (
+                      <LiveCard key={e.examId} exam={e} now={now} />
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState
+                    compact
+                    icon={<ClipboardList strokeWidth={1.8} />}
+                    title="Nothing open right now."
+                    description="When an exam you are enrolled in opens, it appears here."
+                  />
+                )}
+              </SectionTitle>
 
-          <SectionTitle title="Upcoming" count={data.upcoming.length}>
-            {data.upcoming.length ? (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {data.upcoming.map((e) => (
-                  <UpcomingCard key={e.examId} exam={e} now={now} />
-                ))}
-              </div>
-            ) : (
-              <EmptyState
-                icon={<CalendarClock className="size-5" strokeWidth={1.8} />}
-                title="No upcoming exams"
-                description="Scheduled exams show here with a live countdown."
-              />
-            )}
-          </SectionTitle>
+              <SectionTitle title="Upcoming" count={data.upcoming.length}>
+                {data.upcoming.length ? (
+                  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {data.upcoming.map((e) => (
+                      <UpcomingCard key={e.examId} exam={e} now={now} />
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState
+                    compact
+                    icon={<CalendarClock strokeWidth={1.8} />}
+                    title="No upcoming exams."
+                    description="Scheduled exams show here with a live countdown."
+                  />
+                )}
+              </SectionTitle>
+            </>
+          )}
 
           <SectionTitle id="results" title="Completed & results" count={data.completed.length}>
             {data.completed.length ? (

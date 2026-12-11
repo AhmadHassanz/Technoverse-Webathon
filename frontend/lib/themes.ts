@@ -5,13 +5,9 @@ import type { Preferences } from "@/shared/types";
 export type ThemeName = Preferences["theme"];
 
 export const THEME_OPTIONS: { value: ThemeName; label: string; note: string; swatch: [string, string, string] }[] = [
-  { value: "light", label: "Light", note: "Clean and calm", swatch: ["#f8f7f4", "#fffffe", "#1b1918"] },
-  { value: "dark", label: "Dark", note: "Charcoal, easy at night", swatch: ["#171615", "#1f1e1c", "#f1eee9"] },
-  { value: "sepia", label: "Sepia", note: "Warm paper for long reading", swatch: ["#f4ecd8", "#fbf6e9", "#9a4a22"] },
-  { value: "ocean", label: "Ocean", note: "Cool white and blue", swatch: ["#f1f6fb", "#ffffff", "#1f5fbf"] },
-  { value: "forest", label: "Forest", note: "Deep green, mint accent", swatch: ["#0f1a14", "#15231b", "#6fcf97"] },
-  { value: "midnight", label: "Midnight", note: "Navy with a soft blue", swatch: ["#0c1222", "#121a30", "#7aa2ff"] },
-  { value: "contrast", label: "High contrast", note: "Black and yellow, thick borders", swatch: ["#060606", "#060606", "#ffd400"] },
+  { value: "light", label: "Light", note: "Warm paper, Klein blue", swatch: ["#f8f7f4", "#fffffe", "#1f3fd1"] },
+  { value: "dark", label: "Dark", note: "Charcoal, easy at night", swatch: ["#171615", "#1f1e1c", "#3d5cff"] },
+  { value: "contrast", label: "High contrast", note: "Black and white, thick borders", swatch: ["#060606", "#060606", "#9fb1ff"] },
 ];
 
 export function themeLabel(value: ThemeName | undefined): string {

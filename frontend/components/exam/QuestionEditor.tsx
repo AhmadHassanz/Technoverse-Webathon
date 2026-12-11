@@ -99,7 +99,7 @@ export function QuestionEditor({
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    const parsed = questionSchema.safeParse({
+    const input = {
       topicId,
       type,
       stem,
@@ -108,9 +108,10 @@ export function QuestionEditor({
       negativeMarks: type === "written" ? 0 : num(negativeMarks),
       multiScheme,
       options: type === "written" ? [] : options,
-    });
+    };
+    const parsed = questionSchema.safeParse(input);
     if (!parsed.success) {
-      const f = zodFields(parsed.error);
+      const f = zodFields(parsed.error, input);
       if (f.topicId) f.topicId = "Choose a topic (or add a new one)";
       setFields(f);
       return;
@@ -163,7 +164,7 @@ export function QuestionEditor({
               onClick={() => changeType(t)}
               className={cn(
                 "h-9 rounded-[5px] text-[0.8125rem] transition-colors",
-                type === t ? "bg-surface font-medium text-cobalt shadow-sm" : "text-mute hover:text-ink",
+                type === t ? "bg-surface font-medium text-accent-ink shadow-sm" : "text-mute hover:text-ink",
               )}
             >
               {TYPE_LABEL[t]}
@@ -330,7 +331,7 @@ export function QuestionEditor({
             </Button>
           </fieldset>
         ) : (
-          <p className="rounded-md bg-tint px-4 py-3 text-[0.8125rem] text-cobalt">
+          <p className="rounded-md bg-tint px-4 py-3 text-[0.8125rem] text-accent-ink">
             Written answers are graded by you in the Grading tab after the exam.
           </p>
         )}

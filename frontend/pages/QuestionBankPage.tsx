@@ -12,6 +12,7 @@ import {
   Field,
   IconButton,
   Input,
+  Pager,
   Select,
   Skeleton,
   Table,
@@ -27,6 +28,8 @@ import { useApi } from "@/frontend/lib/useApi";
 import { useToast } from "@/frontend/lib/toast";
 import type { Question, QuestionType, Topic } from "@/shared/types";
 
+const PAGE_SIZE = 25;
+
 export default function QuestionBankPage() {
   const { toast } = useToast();
   const [topicId, setTopicId] = useState("");
@@ -34,10 +37,14 @@ export default function QuestionBankPage() {
   const [type, setType] = useState("");
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
+  const [page, setPage] = useState(0);
 
   // Debounce the search box so we don't call the API on every key press.
   useEffect(() => {
-    const t = window.setTimeout(() => setQ(search.trim()), 300);
+    const t = window.setTimeout(() => {
+      setQ(search.trim());
+      setPage(0);
+    }, 300);
     return () => window.clearTimeout(t);
   }, [search]);
 
@@ -52,6 +59,9 @@ export default function QuestionBankPage() {
   const questionsApi = useApi<Question[]>(`/api/questions${qs ? `?${qs}` : ""}`);
   const topics = useMemo(() => topicsApi.data ?? [], [topicsApi.data]);
   const questions = questionsApi.data ?? [];
+  const pageCount = Math.max(1, Math.ceil(questions.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount - 1);
+  const pageRows = questions.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
 
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<Question | null>(null);
@@ -114,7 +124,7 @@ export default function QuestionBankPage() {
           </div>
         </Field>
         <Field label="Topic" htmlFor="qb-topic">
-          <Select id="qb-topic" value={topicId} onChange={(e) => setTopicId(e.target.value)}>
+          <Select id="qb-topic" value={topicId} onChange={(e) => { setTopicId(e.target.value); setPage(0); }}>
             <option value="">All topics</option>
             {topics.map((t) => (
               <option key={t.id} value={t.id}>
@@ -124,7 +134,7 @@ export default function QuestionBankPage() {
           </Select>
         </Field>
         <Field label="Difficulty" htmlFor="qb-diff">
-          <Select id="qb-diff" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
+          <Select id="qb-diff" value={difficulty} onChange={(e) => { setDifficulty(e.target.value); setPage(0); }}>
             <option value="">All</option>
             <option value="easy">Easy</option>
             <option value="medium">Medium</option>
@@ -132,7 +142,7 @@ export default function QuestionBankPage() {
           </Select>
         </Field>
         <Field label="Type" htmlFor="qb-type">
-          <Select id="qb-type" value={type} onChange={(e) => setType(e.target.value)}>
+          <Select id="qb-type" value={type} onChange={(e) => { setType(e.target.value); setPage(0); }}>
             <option value="">All types</option>
             {(Object.keys(TYPE_LABEL) as QuestionType[]).map((t) => (
               <option key={t} value={t}>
@@ -174,10 +184,7 @@ export default function QuestionBankPage() {
           )
         ) : (
           <>
-            <p className="mb-3 text-[0.8125rem] text-mute" aria-live="polite">
-              {questions.length} question{questions.length === 1 ? "" : "s"}
-              {questionsApi.loading ? ", updating…" : ""}
-            </p>
+
             <Table>
               <THead>
                 <tr>
@@ -190,7 +197,7 @@ export default function QuestionBankPage() {
                 </tr>
               </THead>
               <tbody>
-                {questions.map((question) => (
+                {pageRows.map((question) => (
                   <Tr key={question.id}>
                     <Td>
                       <p className="line-clamp-2 max-w-[30rem] break-words text-ink">{question.stem}</p>
@@ -210,7 +217,6 @@ export default function QuestionBankPage() {
                     <Td className="whitespace-nowrap text-right">
                       <IconButton
                         label="Edit question"
-                        size="icon-sm"
                         onClick={() => {
                           setEditing(question);
                           setEditorOpen(true);
@@ -218,7 +224,7 @@ export default function QuestionBankPage() {
                       >
                         <Pencil className="size-4" />
                       </IconButton>
-                      <IconButton label="Delete question" size="icon-sm" onClick={() => setDeleting(question)}>
+                      <IconButton label="Delete question" onClick={() => setDeleting(question)}>
                         <Trash2 className="size-4" />
                       </IconButton>
                     </Td>
@@ -226,6 +232,17 @@ export default function QuestionBankPage() {
                 ))}
               </tbody>
             </Table>
+            <Pager
+              className="mt-4"
+              page={safePage}
+              pageSize={PAGE_SIZE}
+              total={questions.length}
+              noun={`question${questions.length === 1 ? "" : "s"}${questionsApi.loading ? ", updating…" : ""}`}
+              onPage={(p) => {
+                setPage(p);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            />
           </>
         )}
       </div>

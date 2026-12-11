@@ -24,8 +24,13 @@ export function toUser(row: ProfileRow): User {
   };
 }
 
+// Themes the app still ships. Accounts saved on an older theme (sepia, ocean, forest, midnight) get light.
+const THEMES: readonly Preferences["theme"][] = ["light", "dark", "contrast"];
+
 export function toMe(row: ProfileRow): Me {
-  return { ...toUser(row), preferences: row.preferences };
+  const prefs = row.preferences;
+  const theme = THEMES.includes(prefs.theme) ? prefs.theme : "light";
+  return { ...toUser(row), preferences: { ...prefs, theme } };
 }
 
 export async function findProfile(id: string): Promise<ProfileRow | null> {

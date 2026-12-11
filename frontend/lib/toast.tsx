@@ -26,7 +26,7 @@ const icons = {
 const toneClass = {
   success: "border-success/40 bg-success-soft text-success",
   danger: "border-danger/40 bg-danger-soft text-danger",
-  info: "border-cobalt/30 bg-tint text-cobalt",
+  info: "border-cobalt/30 bg-tint text-accent-ink",
 };
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {

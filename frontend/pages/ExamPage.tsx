@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Eye, FileDown, Loader2, Undo2 } from "lucide-react";
+import { CalendarDays, Eye, FileDown, Loader2, Undo2 } from "lucide-react";
 import {
   BackLink,
   Button,
@@ -13,6 +13,7 @@ import {
   StatusBadge,
   Tabs,
 } from "@/frontend/components/ui";
+import { buttonStyles } from "@/frontend/components/ui/button";
 import { PublishReviewModal } from "@/frontend/components/exam/PublishReviewModal";
 import { DetailsTab } from "@/frontend/components/exam/tabs/DetailsTab";
 import { QuestionsTab } from "@/frontend/components/exam/tabs/QuestionsTab";
@@ -22,8 +23,9 @@ import { GradingTab } from "@/frontend/components/exam/tabs/GradingTab";
 import { ResultsTab } from "@/frontend/components/exam/tabs/ResultsTab";
 import { AnalyticsTab } from "@/frontend/components/exam/tabs/AnalyticsTab";
 import { apiPost, errorMessage } from "@/frontend/lib/api-client";
-import { fmtExamLine } from "@/frontend/lib/format";
+import { fmtWindow } from "@/frontend/lib/format";
 import { useApi } from "@/frontend/lib/useApi";
+import { usePageTitle } from "@/frontend/components/shell/AppShell";
 import { useToast } from "@/frontend/lib/toast";
 import type { Exam, ExamDetail, StartAttemptResult } from "@/shared/types";
 
@@ -51,6 +53,8 @@ function ExamPageInner() {
   const [publishOpen, setPublishOpen] = useState(false);
   const [unpublishOpen, setUnpublishOpen] = useState(false);
   const [busy, setBusy] = useState<"preview" | "unpublish" | null>(null);
+
+  usePageTitle(exam?.title);
 
   const merge = (patch: Partial<ExamDetail>) => setData((d) => (d ? { ...d, ...patch } : d));
 
@@ -99,9 +103,19 @@ function ExamPageInner() {
             <h1 className="display display-lg text-balance">{exam.title}</h1>
             <StatusBadge status={exam.state} />
           </div>
-          <p className="num mt-3 text-[0.875rem] text-mute">
-            {fmtExamLine(exam.startAt, exam.endAt, exam.durationMin, exam.totalMarks)}, pass {exam.passMarks}
-          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.875rem] text-mute">
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays className="size-4 shrink-0" aria-hidden />
+              {fmtWindow(exam.startAt, exam.endAt)}
+            </span>
+            <span className="flex flex-wrap gap-1.5">
+              {[`${exam.durationMin} min`, `${exam.totalMarks} marks`, `Pass ${exam.passMarks}`].map((chip) => (
+                <span key={chip} className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-[0.8125rem] text-ink">
+                  {chip}
+                </span>
+              ))}
+            </span>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="secondary" onClick={() => void preview()} disabled={busy !== null || exam.questions.length === 0} title={exam.questions.length === 0 ? "Add questions first" : "Try the exam as a candidate (not counted)"}>
@@ -115,7 +129,7 @@ function ExamPageInner() {
             </Button>
           )}
           {exam.state === "completed" && (
-            <a href={`/api/reports/exams/${exam.id}`} target="_blank" rel="noopener" className="inline-flex h-11 items-center gap-2 rounded-md border border-line bg-surface px-5 text-[0.9rem] font-medium text-cobalt hover:border-cobalt/60 hover:bg-tint">
+            <a href={`/api/reports/exams/${exam.id}`} target="_blank" rel="noopener" className={buttonStyles({ variant: "secondary" })}>
               <FileDown className="size-4" /> Exam report
             </a>
           )}

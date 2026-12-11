@@ -1,15 +1,18 @@
 /* Hallmark · redesign: full (app scope + landing) · theme: custom, after hume.ai by request · genre: editorial · signature: the real exam workspace, shown on the landing in a charcoal stage */
-/* critique: calm warm paper, one charcoal stage per page, a light serif voice and pill controls; colour is reserved for state (peach, sky, lavender, sage). */
+/* critique: calm warm paper, one charcoal stage per page, a light serif voice and pill controls; one accent only: Klein blue (#1f3fd1) for actions, focus and selection; state colours stay muted. */
 /* Hallmark · waive 26b · the landing page has no form controls to disable · disabled exam buttons are styled in the shared button component */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* The reference UI kit folder is not part of the app: keep its classes out of our CSS. */
+@source not "../shadcn-ui-kit-dashboard-main";
+
 /* ============================================================
    ExamCore — Design System 03 "Quiet Signal"
    Warm off-white paper, charcoal stages, a light serif display
-   (Newsreader) over Inter, pill buttons in ink or white, and
-   soft pastel state colours. Token NAMES are kept from the
+   (Newsreader) over Inter, and ONE accent: Klein blue
+   (cobalt #1f3fd1, signal #3d5cff for small marks on charcoal). Token NAMES are kept from the
    earlier systems (cobalt = primary action, parchment = page
    background, night = charcoal stage, lime = action on a stage)
    so every screen re-themes from this one file.
@@ -60,6 +63,9 @@
   --color-on-lime: var(--on-lime);
   --color-accent-ink: var(--accent-ink);
   --color-pixel: var(--pixel);
+  --color-signal: var(--signal);
+  --color-signal-deep: var(--signal-deep);
+  --color-on-signal: var(--on-signal);
 
   --font-sans: var(--font-inter);
   --font-display: var(--font-newsreader);
@@ -102,15 +108,15 @@
   --paper: #f3f1ec;
   --ink: #1b1918;
   --mute: #6b6560;
-  --cobalt: #1b1918;
-  --cobalt-deep: #060606;
-  --on-cobalt: #fdfdfc;
-  --accent-ink: #6a58c9;
+  --cobalt: #1f3fd1;
+  --cobalt-deep: #1832ab;
+  --on-cobalt: #ffffff;
+  --accent-ink: #1f3fd1;
   --line: #e7e3dc;
   --line-soft: #efece6;
   --line-strong: #d2ccc2;
-  --tint: #efebfa;
-  --tint-strong: #e2dbf7;
+  --tint: #eef0fb;
+  --tint-strong: #dde3f8;
   --sand: #f1eee8;
   --danger: #b3403a;
   --danger-deep: #8f2f2a;
@@ -120,157 +126,45 @@
   --warning-soft: #fde4cb;
   --success: #2e6b4b;
   --success-soft: #dfeee3;
-  --lavender: #ebe6fb;
-  --lavender-ink: #5a47b6;
-  --sky: #d9ecf8;
-  --sky-ink: #1d5d86;
+  --lavender: #eef0fb;
+  --lavender-ink: #1f3fd1;
+  --sky: #efece6;
+  --sky-ink: #4f4a45;
   --overlay: rgba(27, 25, 24, 0.45);
-  --night: #1f1e1c;
-  --night-2: #2a2826;
-  --night-line: #3a3835;
-  --night-mute: #a7a19a;
-  --lime: #fdfdfc;
-  --on-lime: #1b1918;
-  --pixel: #8a847c;
+  --night: #1f3fd1;
+  --night-2: #2b4ad9;
+  --night-line: #4a65e6;
+  --night-mute: #c3ccfb;
+  --lime: #ffffff;
+  --on-lime: #14215f;
+  --pixel: #aebcff;
+  --signal: #ffffff;
+  --signal-deep: #e8ecff;
+  --on-signal: #1f3fd1;
   --shadow-card-v: 0 1px 2px rgb(27 25 24 / 0.04), 0 8px 24px -16px rgb(27 25 24 / 0.12);
   --shadow-pop-v: 0 2px 6px rgb(27 25 24 / 0.06), 0 28px 64px -28px rgb(27 25 24 / 0.32);
-  --shadow-glow-v: 0 10px 30px -12px rgb(27 25 24 / 0.35);
+  --shadow-glow-v: 0 10px 30px -12px rgb(31 63 209 / 0.45);
   --border-w: 1px;
   color-scheme: light;
 }
 
-/* Dark: the charcoal stage becomes the whole room. */
+/* Dark: a cool blue-black room; stages stay Klein blue. */
 [data-theme="dark"] {
-  --parchment: #171615;
-  --surface: #1f1e1c;
-  --paper: #252321;
-  --ink: #f1eee9;
-  --mute: #a7a19a;
-  --cobalt: #f1eee9;
-  --cobalt-deep: #fafafa;
-  --on-cobalt: #1b1918;
-  --accent-ink: #b9acf5;
-  --line: #34322f;
-  --line-soft: #2a2826;
-  --line-strong: #4a4743;
-  --tint: #2b2740;
-  --tint-strong: #373152;
-  --sand: #262422;
-  --danger: #f09a90;
-  --danger-deep: #f6b6ae;
-  --on-danger: #2a0f0c;
-  --danger-soft: #3b201c;
-  --warning: #f2c08a;
-  --warning-soft: #3a2a17;
-  --success: #94d3ae;
-  --success-soft: #1d3326;
-  --lavender: #2b2740;
-  --lavender-ink: #cdc2ff;
-  --sky: #18303f;
-  --sky-ink: #a5d6f2;
-  --overlay: rgba(0, 0, 0, 0.6);
-  --night: #121110;
-  --night-2: #1d1c1a;
-  --night-line: #33312e;
-  --night-mute: #a29c95;
-  --lime: #f1eee9;
-  --on-lime: #1b1918;
-  --pixel: #8a847c;
-  --shadow-card-v: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-pop-v: 0 24px 60px -24px rgb(0 0 0 / 0.7);
-  --shadow-glow-v: 0 10px 30px -12px rgb(0 0 0 / 0.6);
-  color-scheme: dark;
-}
-
-/* ---------- More themes (picked from the theme menu). Anything not set here falls back to the light tokens. ---------- */
-
-/* Sepia: warm paper and brown ink, easy on the eyes for long reading. */
-[data-theme="sepia"] {
-  --parchment: #f4ecd8;
-  --surface: #fbf6e9;
-  --paper: #efe5cc;
-  --ink: #3b2f22;
-  --mute: #6f5f4b;
-  --cobalt: #9a4a22;
-  --cobalt-deep: #7c3a19;
-  --on-cobalt: #fffaf0;
-  --accent-ink: #9a4a22;
-  --line: #e0d3b6;
-  --line-soft: #e9dfc6;
-  --line-strong: #cdbd99;
-  --tint: #f2e0c8;
-  --tint-strong: #ead0ac;
-  --sand: #ede3c8;
-  --lavender: #efe0d0;
-  --lavender-ink: #8a4a2b;
-  --sky: #dfe9e2;
-  --sky-ink: #2f6354;
-  --overlay: rgba(59, 47, 34, 0.45);
-  --night: #2e251b;
-  --night-2: #3a2f23;
-  --night-line: #4a3d2e;
-  --night-mute: #b5a58c;
-  --lime: #fbf6e9;
-  --on-lime: #3b2f22;
-  --pixel: #a08f72;
-  --shadow-card-v: 0 1px 2px rgb(59 47 34 / 0.06), 0 8px 24px -16px rgb(59 47 34 / 0.18);
-  --shadow-pop-v: 0 2px 6px rgb(59 47 34 / 0.08), 0 28px 64px -28px rgb(59 47 34 / 0.38);
-  --shadow-glow-v: 0 10px 30px -12px rgb(59 47 34 / 0.4);
-  color-scheme: light;
-}
-
-/* Ocean: cool white and a confident blue. */
-[data-theme="ocean"] {
-  --parchment: #f1f6fb;
-  --surface: #ffffff;
-  --paper: #e8f0f8;
-  --ink: #10263b;
-  --mute: #546a82;
-  --cobalt: #1f5fbf;
-  --cobalt-deep: #174a96;
+  --parchment: #0b0d14;
+  --surface: #12151f;
+  --paper: #171b27;
+  --ink: #eef0f7;
+  --mute: #9ca3b8;
+  --cobalt: #3d5cff;
+  --cobalt-deep: #5874ff;
   --on-cobalt: #ffffff;
-  --accent-ink: #1f5fbf;
-  --line: #d9e4ef;
-  --line-soft: #e5edf5;
-  --line-strong: #bccbdb;
-  --tint: #e1ecfb;
-  --tint-strong: #cfdff6;
-  --sand: #e8eff7;
-  --lavender: #e4e9fb;
-  --lavender-ink: #3b4fb0;
-  --sky: #d7ecf8;
-  --sky-ink: #17608a;
-  --overlay: rgba(16, 38, 59, 0.45);
-  --night: #10263b;
-  --night-2: #17334d;
-  --night-line: #2a4a68;
-  --night-mute: #9fb6cc;
-  --lime: #ffffff;
-  --on-lime: #10263b;
-  --pixel: #7f97b0;
-  --shadow-card-v: 0 1px 2px rgb(16 38 59 / 0.05), 0 8px 24px -16px rgb(16 38 59 / 0.16);
-  --shadow-pop-v: 0 2px 6px rgb(16 38 59 / 0.07), 0 28px 64px -28px rgb(16 38 59 / 0.34);
-  --shadow-glow-v: 0 10px 30px -12px rgb(31 95 191 / 0.4);
-  color-scheme: light;
-}
-
-/* Forest: deep green dark theme with a fresh mint accent. */
-[data-theme="forest"] {
-  --parchment: #0f1a14;
-  --surface: #15231b;
-  --paper: #1a2b21;
-  --ink: #e6f1e9;
-  --mute: #9db5a5;
-  --cobalt: #6fcf97;
-  --cobalt-deep: #8fe0ae;
-  --on-cobalt: #08150e;
-  --accent-ink: #8fe0ae;
-  --line: #26382d;
-  --line-soft: #1e2f25;
-  --line-strong: #365042;
-  --tint: #1d3a2a;
-  --tint-strong: #26503a;
-  --sand: #1a2b21;
+  --accent-ink: #9aabff;
+  --line: #252a39;
+  --line-soft: #1b1f2b;
+  --line-strong: #363c50;
+  --tint: #172050;
+  --tint-strong: #1f2b6b;
+  --sand: #181c28;
   --danger: #f09a90;
   --danger-deep: #f6b6ae;
   --on-danger: #2a0f0c;
@@ -279,83 +173,43 @@
   --warning-soft: #3a2a17;
   --success: #94d3ae;
   --success-soft: #1d3326;
-  --lavender: #232f3d;
-  --lavender-ink: #b9cdf0;
-  --sky: #16323a;
-  --sky-ink: #a5d6f2;
-  --overlay: rgba(0, 0, 0, 0.6);
-  --night: #0a120d;
-  --night-2: #101b14;
-  --night-line: #22352a;
-  --night-mute: #9db5a5;
-  --lime: #6fcf97;
-  --on-lime: #08150e;
-  --pixel: #5f7a69;
+  --lavender: #172050;
+  --lavender-ink: #b3c0ff;
+  --sky: #181c28;
+  --sky-ink: #c9cede;
+  --overlay: rgba(3, 5, 14, 0.7);
+  --night: #1f3fd1;
+  --night-2: #2b4ad9;
+  --night-line: #4a65e6;
+  --night-mute: #c3ccfb;
+  --lime: #ffffff;
+  --on-lime: #14215f;
+  --pixel: #aebcff;
+  --signal: #ffffff;
+  --signal-deep: #e8ecff;
+  --on-signal: #1f3fd1;
   --shadow-card-v: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-pop-v: 0 24px 60px -24px rgb(0 0 0 / 0.7);
-  --shadow-glow-v: 0 10px 30px -12px rgb(0 0 0 / 0.6);
+  --shadow-glow-v: 0 10px 30px -12px rgb(61 92 255 / 0.45);
   color-scheme: dark;
 }
 
-/* Midnight: navy dark theme with a soft blue accent. */
-[data-theme="midnight"] {
-  --parchment: #0c1222;
-  --surface: #121a30;
-  --paper: #172038;
-  --ink: #e8ecf8;
-  --mute: #9aa6c4;
-  --cobalt: #7aa2ff;
-  --cobalt-deep: #9db9ff;
-  --on-cobalt: #091024;
-  --accent-ink: #9db9ff;
-  --line: #263250;
-  --line-soft: #1c2640;
-  --line-strong: #36456b;
-  --tint: #1b2850;
-  --tint-strong: #243569;
-  --sand: #162038;
-  --danger: #f09a90;
-  --danger-deep: #f6b6ae;
-  --on-danger: #2a0f0c;
-  --danger-soft: #3b201c;
-  --warning: #f2c08a;
-  --warning-soft: #3a2a17;
-  --success: #94d3ae;
-  --success-soft: #1d3326;
-  --lavender: #241f4a;
-  --lavender-ink: #cfc6ff;
-  --sky: #12304a;
-  --sky-ink: #a5d6f2;
-  --overlay: rgba(0, 0, 0, 0.6);
-  --night: #080d1a;
-  --night-2: #0e1527;
-  --night-line: #232e4b;
-  --night-mute: #9aa6c4;
-  --lime: #7aa2ff;
-  --on-lime: #091024;
-  --pixel: #5a6a94;
-  --shadow-card-v: 0 1px 2px rgb(0 0 0 / 0.35);
-  --shadow-pop-v: 0 24px 60px -24px rgb(0 0 0 / 0.75);
-  --shadow-glow-v: 0 10px 30px -12px rgb(122 162 255 / 0.35);
-  color-scheme: dark;
-}
-
-/* High contrast: black background, white text, yellow accent, 2 px borders. */
+/* High contrast: black background, white text, a bright Klein blue accent, 2 px borders. */
 [data-theme="contrast"] {
   --parchment: #060606;
   --surface: #060606;
   --paper: #060606;
   --ink: #fafafa;
   --mute: #e6e6e6;
-  --cobalt: #ffd400;
-  --cobalt-deep: #ffe45c;
+  --cobalt: #9fb1ff;
+  --cobalt-deep: #c2ceff;
   --on-cobalt: #060606;
-  --accent-ink: #ffd400;
+  --accent-ink: #b3c2ff;
   --line: #fafafa;
   --line-soft: #9a9a9a;
   --line-strong: #fafafa;
-  --tint: #262000;
-  --tint-strong: #3a3000;
+  --tint: #0d1533;
+  --tint-strong: #18234d;
   --sand: #1c1c1c;
   --danger: #ff7b7b;
   --danger-deep: #ffa0a0;
@@ -365,18 +219,21 @@
   --warning-soft: #2e1f00;
   --success: #6ff0a0;
   --success-soft: #002b14;
-  --lavender: #1f1a33;
-  --lavender-ink: #e0d6ff;
-  --sky: #002a33;
-  --sky-ink: #9ff0ff;
+  --lavender: #0d1533;
+  --lavender-ink: #c2ceff;
+  --sky: #1c1c1c;
+  --sky-ink: #fafafa;
   --overlay: rgba(0, 0, 0, 0.75);
   --night: #060606;
   --night-2: #111111;
   --night-line: #fafafa;
   --night-mute: #e6e6e6;
-  --lime: #ffd400;
+  --lime: #fafafa;
   --on-lime: #060606;
   --pixel: #fafafa;
+  --signal: #9fb1ff;
+  --signal-deep: #c2ceff;
+  --on-signal: #060606;
   --shadow-card-v: none;
   --shadow-pop-v: none;
   --shadow-glow-v: none;
@@ -401,6 +258,13 @@
 }
 [data-theme="contrast"] select + svg {
   right: 0.6rem;
+}
+
+/* Light text on a dark page looks heavier than the same weight on white,
+   so the dark themes use slightly lighter medium/semibold weights (Inter is variable). */
+[data-theme="dark"] {
+  --font-weight-medium: 450;
+  --font-weight-semibold: 550;
 }
 
 [data-font="sm"] {
@@ -451,7 +315,9 @@
   }
   input::placeholder,
   textarea::placeholder {
-    color: color-mix(in srgb, var(--mute) 72%, transparent);
+    /* Full muted ink: 5.7:1 on white (the old 72% mix was 3.2:1, below WCAG AA). */
+    color: var(--mute);
+    opacity: 1;
   }
 }
 
@@ -490,12 +356,12 @@
     align-items: center;
     gap: 0.5rem;
     font-size: 0.875rem;
-    font-weight: 500;
+    font-weight: var(--font-weight-medium, 500);
     color: var(--mute);
   }
   .meta-label {
     font-size: 0.8125rem;
-    font-weight: 500;
+    font-weight: var(--font-weight-medium, 500);
     color: var(--mute);
   }
   .num {
@@ -640,6 +506,77 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Motion system (frontend/components/motion) ---------- */
+/* Headline words rise from behind a mask. The mask is padded so serif descenders are not clipped. */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.word-rise {
+  display: inline-block;
+  animation: word-rise 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes word-rise {
+  from {
+    transform: translateY(105%) rotate(4deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+/* Scroll reveal: fade + rise + slight sharpen, once. */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  filter: blur(4px);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal[data-shown] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+/* Printing (and anything that captures the whole page) must never get blank sections. */
+@media print {
+  .reveal,
+  .word-rise {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+  }
+}
+/* Arrow inside a button or link nudges forward on hover. */
+.group:hover .nudge,
+.nudge-host:hover .nudge {
+  transform: translateX(3px);
+}
+.nudge {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-rise {
+    animation: none;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+  .nudge {
+    transition: none;
   }
 }
 

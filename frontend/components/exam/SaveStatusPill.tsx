@@ -11,7 +11,7 @@ export function SaveStatusPill({ state, pending, className, compact }: { state: 
     saved: { Icon: Check, text: compact ? "Saved" : "All answers saved", cls: "bg-success-soft text-success" },
     saving: { Icon: Loader2, text: "Saving…", cls: "bg-sand text-mute" },
     offline: { Icon: CloudOff, text: compact ? `Offline, ${pending}` : `Offline, ${pending} on device`, cls: "bg-danger-soft text-danger" },
-    reconnecting: { Icon: RefreshCw, text: compact ? `Syncing ${pending}` : `Syncing ${pending} answer${pending === 1 ? "" : "s"}…`, cls: "bg-tint text-cobalt" },
+    reconnecting: { Icon: RefreshCw, text: compact ? `Syncing ${pending}` : `Syncing ${pending} answer${pending === 1 ? "" : "s"}…`, cls: "bg-tint text-accent-ink" },
   }[state];
   const { Icon } = map;
   return (

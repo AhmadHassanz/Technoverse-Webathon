@@ -39,7 +39,7 @@ Tip for the demo: a candidate can attempt an exam only once. To try the exam scr
 - **PDF reports:** a branded candidate result report (score card, per-question table, QR and verification code) and an exam report with statistics and a score table.
 - **Verifiable reports:** QR plus a 10-character code; the public check page shows only initials, score and date.
 - **CSV import** of candidates and questions with row-level error messages.
-- **Seven themes** (Light, Dark, Sepia, Ocean, Forest, Midnight, High contrast) with a swatch menu in every dashboard, three text sizes, saved to the account so they come back at the next login.
+- **One accent colour, Klein blue**, across three themes (Light, Dark, High contrast) with a swatch menu in every dashboard, three text sizes, saved to the account so they come back at the next login.
 - **Mobile friendly:** checked at 375 px and 320 px with no sideways scrolling.
 
 ## Innovation challenges
@@ -59,12 +59,12 @@ Measured first, then fixed (details in [`docs/DESIGN.md`](docs/DESIGN.md)). The 
 ## Screenshots
 | | |
 |---|---|
-| ![Login](docs/screenshots/login.jpg) Login with one-tap demo access | ![Examiner overview](docs/screenshots/examiner-overview.jpg) Examiner overview |
+| ![Login](docs/screenshots/login.png) Login with one-tap demo access | ![Examiner overview](docs/screenshots/examiner-overview.png) Examiner overview |
 | ![Exam workspace](docs/screenshots/workspace-preview.jpg) Exam workspace (examiner preview) | ![Live monitor](docs/screenshots/examiner-monitor.jpg) Live monitor, compensation, announcements |
 | ![Grading](docs/screenshots/examiner-grading.jpg) Grading written answers | ![Analytics](docs/screenshots/examiner-analytics.jpg) Analytics and paper fairness |
-| ![Candidate dashboard](docs/screenshots/candidate-dashboard.jpg) Candidate dashboard | ![Candidate result](docs/screenshots/candidate-result.jpg) Candidate result |
+| ![Candidate dashboard](docs/screenshots/candidate-dashboard.png) Candidate dashboard | ![Candidate result](docs/screenshots/candidate-result.jpg) Candidate result |
 | ![Admin users](docs/screenshots/admin-users.jpg) Admin: users and roles | ![Verify](docs/screenshots/verify.jpg) Public report verification |
-| ![Midnight theme](docs/screenshots/theme-midnight-overview.jpg) Midnight theme | ![Phone view](docs/screenshots/candidate-dashboard-mobile.jpg) Phone view (375 px) |
+| ![Dark theme](docs/screenshots/theme-dark-overview.png) Dark theme | ![Phone view](docs/screenshots/candidate-dashboard-mobile.jpg) Phone view (375 px) |
 
 ## Tech stack
 Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Supabase (Postgres + Auth) · zod · pdf-lib · qrcode · papaparse · lucide-react · Vercel.

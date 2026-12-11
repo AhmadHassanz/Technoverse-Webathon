@@ -19,7 +19,7 @@ import {
   Tr,
 } from "@/frontend/components/ui";
 import { apiGet, apiPatch, apiPost, errorMessage, toApiError, type ApiClientError } from "@/frontend/lib/api-client";
-import { countdownLabel, fmtTime, gapLabel } from "@/frontend/lib/format";
+import { countdownLabel, fmtDateTime, fmtTime, gapLabel } from "@/frontend/lib/format";
 import { useNow } from "@/frontend/lib/useNow";
 import { useToast } from "@/frontend/lib/toast";
 import { announcementSchema } from "@/shared/validation";
@@ -34,8 +34,6 @@ const INCIDENT_LABEL: Record<IncidentType, string> = {
   resumed: "Resumed on another device",
   late_sync: "Answers synced after time",
 };
-
-const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /** Live monitor: polls every 5 s, pauses while this browser tab is hidden. */
 export function MonitorTab({ exam }: { exam: ExamDetail }) {
@@ -64,16 +62,19 @@ export function MonitorTab({ exam }: { exam: ExamDetail }) {
     }
   }, [exam.id]);
 
+  // A finished exam can't change any more: load it once instead of polling every 5 s.
+  const ended = exam.state === "completed";
+
   useEffect(() => {
     let stopped = false;
     const loop = async () => {
       if (stopped) return;
       if (document.visibilityState === "visible") await load();
-      if (!stopped) timer.current = window.setTimeout(loop, 5000);
+      if (!stopped && !ended) timer.current = window.setTimeout(loop, 5000);
     };
     void loop();
     const onVis = () => {
-      if (document.visibilityState === "visible") void load();
+      if (!ended && document.visibilityState === "visible") void load();
     };
     document.addEventListener("visibilitychange", onVis);
     return () => {
@@ -81,7 +82,7 @@ export function MonitorTab({ exam }: { exam: ExamDetail }) {
       if (timer.current) window.clearTimeout(timer.current);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [load]);
+  }, [load, ended]);
 
   useEffect(() => {
     if (exam.state === "draft") return;
@@ -156,15 +157,21 @@ export function MonitorTab({ exam }: { exam: ExamDetail }) {
 
   return (
     <div className="space-y-6">
-      <p className="flex items-center gap-2 text-xs text-mute" aria-live="polite">
-        <Radio className="size-3.5 text-success" aria-hidden /> Live, refreshes every 5 seconds{updatedAt ? `, updated ${fmtTime(updatedAt)}` : ""}
-        {error && <span className="text-danger">, connection problem, retrying</span>}
-      </p>
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile label="Active attempts" value={pad2(data.summary.inProgress)} note={`of ${data.summary.enrolled} enrolled, ${data.summary.notStarted} not started`} />
-        <StatTile label="Submitted" value={pad2(data.summary.submitted)} note="Finished attempts" />
-        <StatTile label="Offline" value={pad2(offlineCount)} note="In progress, no heartbeat for 45 s" />
-        <StatTile label="Unreviewed indicators" value={pad2(unreviewed)} note="Review context before acting" />
+      {ended ? (
+        <p className="flex items-center gap-2 text-xs text-mute">
+          <Check className="size-3.5" aria-hidden /> This exam has ended. Final snapshot from {fmtDateTime(exam.endAt)}.
+        </p>
+      ) : (
+        <p className="flex items-center gap-2 text-xs text-mute" aria-live="polite">
+          <Radio className="size-3.5 text-success" aria-hidden /> Live, refreshes every 5 seconds{updatedAt ? `, updated ${fmtTime(updatedAt)}` : ""}
+          {error && <span className="text-danger">, connection problem, retrying</span>}
+        </p>
+      )}
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
+        <StatTile label="Active attempts" value={data.summary.inProgress} note={`of ${data.summary.enrolled} enrolled, ${data.summary.notStarted} not started`} />
+        <StatTile label="Submitted" value={data.summary.submitted} note="Finished attempts" />
+        <StatTile label="Offline" value={offlineCount} note="In progress, no heartbeat for 45 s" />
+        <StatTile label="Unreviewed indicators" value={unreviewed} note="Review context before acting" />
       </div>
 
       {data.attempts.length === 0 ? (
@@ -192,7 +199,7 @@ export function MonitorTab({ exam }: { exam: ExamDetail }) {
                   </Td>
                   <Td className="w-44">
                     <p className="num text-[0.8125rem]">
-                      {pad2(a.answeredCount)} / {pad2(a.questionCount)}
+                      {a.answeredCount} / {a.questionCount}
                     </p>
                     <ProgressBar className="mt-1.5" value={a.answeredCount} total={a.questionCount} label={`${a.fullName} progress`} />
                   </Td>
@@ -258,12 +265,12 @@ export function MonitorTab({ exam }: { exam: ExamDetail }) {
                       type="button"
                       disabled={busyId === inc.id}
                       onClick={() => void review(inc, !inc.reviewed || noteOpen === inc.id)}
-                      className="font-medium text-cobalt hover:underline disabled:opacity-50"
+                      className="font-medium text-accent-ink hover:underline disabled:opacity-50"
                     >
                       {noteOpen === inc.id ? "Save note" : inc.reviewed ? "Mark unreviewed" : "Mark reviewed"}
                     </button>
                     {noteOpen !== inc.id && (
-                      <button type="button" onClick={() => setNoteOpen(inc.id)} className="font-medium text-cobalt hover:underline">
+                      <button type="button" onClick={() => setNoteOpen(inc.id)} className="font-medium text-accent-ink hover:underline">
                         {inc.reviewerNote ? "Edit note" : "+ Add note"}
                       </button>
                     )}
@@ -314,6 +321,8 @@ export function MonitorTab({ exam }: { exam: ExamDetail }) {
           <h3 className="display text-[1.35rem]">Send an announcement</h3>
           {exam.state === "draft" ? (
             <p className="mt-3 text-sm text-mute">Publish the exam first.</p>
+          ) : ended ? (
+            <p className="mt-3 text-sm text-mute">The exam has ended, so no candidate would see a new announcement.</p>
           ) : (
             <form onSubmit={announce} className="mt-3 space-y-3">
               <label htmlFor="announce" className="sr-only">

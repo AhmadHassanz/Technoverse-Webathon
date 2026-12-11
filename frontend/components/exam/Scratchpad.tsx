@@ -169,7 +169,7 @@ export function Scratchpad({
                 onClick={() => setTool(t)}
                 className={cn(
                   "inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-[0.8125rem]",
-                  tool === t ? "border-cobalt bg-tint text-cobalt" : "border-line text-ink hover:bg-sand",
+                  tool === t ? "border-cobalt bg-tint text-accent-ink" : "border-line text-ink hover:bg-sand",
                 )}
               >
                 {t === "pen" ? <PenLine className="size-4" /> : <Eraser className="size-4" />}

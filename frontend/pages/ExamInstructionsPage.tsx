@@ -7,6 +7,7 @@ import { BackLink, Button, Card, Checkbox, EmptyState, ErrorState, PageSkeleton 
 import { apiPost, errorMessage, toApiError } from "@/frontend/lib/api-client";
 import { fmtDate, fmtTime } from "@/frontend/lib/format";
 import { useApi } from "@/frontend/lib/useApi";
+import { usePageTitle } from "@/frontend/components/shell/AppShell";
 import type { CandidateExam, MyExams, StartAttemptResult } from "@/shared/types";
 
 const RULES = [
@@ -24,6 +25,7 @@ function InstructionsInner() {
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
+  usePageTitle(data ? [...data.available, ...data.upcoming, ...data.completed].find((e) => e.examId === examId)?.title : null);
 
   if (loading && !data) return <PageSkeleton />;
   if (error && !data) return <ErrorState onRetry={reload} description={errorMessage(error)} />;
@@ -74,15 +76,25 @@ function InstructionsInner() {
       <p className="mt-3 text-[0.9375rem] text-mute">{exam.title}</p>
 
       <Card className="mt-8 grid grid-cols-2 gap-6 px-5 py-6 sm:px-7 md:grid-cols-4">
-        {[
-          ["Duration", `${exam.durationMin} minutes`],
-          ["Total marks", `${exam.totalMarks} marks`],
-          ["Opens", `${fmtDate(exam.startAt)}, ${fmtTime(exam.startAt)}`],
-          ["Available until", `${today ? "Today" : fmtDate(exam.endAt)}, ${fmtTime(exam.endAt)}`],
-        ].map(([label, value]) => (
-          <div key={label}>
+        {(
+          [
+            ["Duration", `${exam.durationMin} minutes`, null],
+            ["Total marks", `${exam.totalMarks} marks`, null],
+            ["Opens", fmtDate(exam.startAt), fmtTime(exam.startAt)],
+            ["Available until", today ? "Today" : fmtDate(exam.endAt), fmtTime(exam.endAt)],
+          ] as const
+        ).map(([label, value, time]) => (
+          <div key={label} className="min-w-0">
             <p className="meta-label">{label}</p>
-            <p className="display mt-3 text-[1.5rem] leading-tight text-cobalt">{value}</p>
+            {/* Plain ink data (the blue accent is kept for actions); the date never breaks mid-way. */}
+            <p className="mt-2 text-[1.0625rem] font-semibold leading-snug text-ink">
+              <span className="whitespace-nowrap">{value}</span>
+              {time && (
+                <>
+                  , <span className="whitespace-nowrap">{time}</span>
+                </>
+              )}
+            </p>
           </div>
         ))}
       </Card>
@@ -93,7 +105,7 @@ function InstructionsInner() {
           <ol className="mt-5 space-y-4">
             {RULES.map((rule, i) => (
               <li key={rule} className="grid grid-cols-[2.25rem_1fr] text-[0.9375rem] text-ink">
-                <span className="num text-[0.8125rem] text-cobalt">{String(i + 1).padStart(2, "0")}</span>
+                <span className="num text-[0.8125rem] text-mute">{String(i + 1).padStart(2, "0")}</span>
                 <span>{rule}</span>
               </li>
             ))}
@@ -117,7 +129,7 @@ function InstructionsInner() {
           </p>
           <div className="mt-auto pt-8">
             {finished ? (
-              <p className="rounded-md bg-sand px-4 py-3 text-sm text-ink">You have already submitted this exam.</p>
+              <p className="rounded-[12px] bg-sand px-4 py-3 text-sm text-ink">You have already submitted this exam.</p>
             ) : exam.canStart || inProgress ? (
               <>
                 {!inProgress && (
@@ -129,10 +141,10 @@ function InstructionsInner() {
                 </Button>
               </>
             ) : (
-              <p className="rounded-md bg-sand px-4 py-3 text-sm text-ink">{exam.blockedReason ?? "This exam is not open."}</p>
+              <p className="rounded-[12px] bg-sand px-4 py-3 text-sm text-ink">{exam.blockedReason ?? "This exam is not open."}</p>
             )}
             {startError && (
-              <p role="alert" className="mt-4 rounded-md bg-danger-soft px-4 py-3 text-sm text-danger">
+              <p role="alert" className="mt-4 rounded-[12px] bg-danger-soft px-4 py-3 text-sm text-danger">
                 {startError}
               </p>
             )}

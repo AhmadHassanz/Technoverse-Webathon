@@ -1,12 +1,13 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { useParams } from "next/navigation";
-import { Check, FileDown, X } from "lucide-react";
-import { BackLink, EmptyState, ErrorState, PageSkeleton } from "@/frontend/components/ui";
+import { Check, FileDown, Minus, X } from "lucide-react";
+import { BackLink, EmptyState, ErrorState, PageSkeleton, SegmentedControl } from "@/frontend/components/ui";
 import { errorMessage } from "@/frontend/lib/api-client";
 import { fmtDate, fmtDateTime, pct } from "@/frontend/lib/format";
 import { useApi } from "@/frontend/lib/useApi";
+import { usePageTitle } from "@/frontend/components/shell/AppShell";
 import { cn } from "@/frontend/lib/utils";
 import type { CandidateResult } from "@/shared/types";
 
@@ -15,6 +16,9 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 function ResultInner() {
   const { examId } = useParams<{ examId: string }>();
   const { data: r, error, loading, reload } = useApi<CandidateResult>(`/api/me/results/${examId}`);
+  usePageTitle(r?.examTitle);
+  // null = not chosen yet: start on the questions that lost marks (that's what a student wants to learn from).
+  const [view, setView] = useState<"lost" | "all" | null>(null);
 
   if (loading && !r) return <PageSkeleton />;
   if (error && !r) {
@@ -28,6 +32,10 @@ function ResultInner() {
   const full = r.questions.filter((q) => q.marksAwarded >= q.marks).length;
   const skipped = r.questions.filter((q) => !q.yourAnswer.trim()).length;
   const other = r.questions.length - full - skipped;
+
+  const lost = r.questions.filter((q) => q.marksAwarded < q.marks);
+  const shownView = view ?? (lost.length ? "lost" : "all");
+  const shown = shownView === "lost" ? lost : r.questions;
 
   const ring = Math.max(0, Math.min(100, r.percentage));
   const C = 2 * Math.PI * 52;
@@ -96,12 +104,38 @@ function ResultInner() {
         </div>
       </section>
 
-      <h2 className="display mt-10 text-[1.35rem] tracking-[-0.025em]">Question by question</h2>
-      <p className="mt-1 text-[0.875rem] text-mute">Your response and the marking decision for every question.</p>
+      <div className="mt-10 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 className="display text-[1.35rem] tracking-[-0.025em]">Question by question</h2>
+          <p className="mt-1 text-[0.875rem] text-mute">Your response and the marking decision for every question.</p>
+        </div>
+        {lost.length > 0 && lost.length < r.questions.length && (
+          <SegmentedControl
+            label="Which questions"
+            value={shownView}
+            onChange={setView}
+            items={[
+              { value: "lost", label: `Lost marks (${lost.length})` },
+              { value: "all", label: `All (${r.questions.length})` },
+            ]}
+          />
+        )}
+      </div>
+      {shownView === "lost" && (
+        <p className="mt-3 text-[0.8125rem] text-mute">
+          {r.questions.length - lost.length} other question{r.questions.length - lost.length === 1 ? "" : "s"} got full marks.{" "}
+          <button type="button" className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-current" onClick={() => setView("all")}>
+            Show all
+          </button>
+        </p>
+      )}
 
       <ol className="mt-5 space-y-3">
-        {r.questions.map((q) => {
+        {shown.map((q) => {
           const tone = q.marksAwarded >= q.marks ? "full" : q.marksAwarded > 0 ? "part" : "none";
+          const ToneIcon = tone === "full" ? Check : tone === "part" ? Minus : X;
+          // Full marks and the same text as the key: one line is enough, no need to print it twice.
+          const sameAsKey = tone === "full" && q.correctAnswer !== null && q.yourAnswer.trim() === q.correctAnswer.trim();
           return (
             <li key={q.position} className="surface-card relative overflow-hidden p-4 sm:p-5">
               <span
@@ -117,8 +151,9 @@ function ResultInner() {
                 </span>
                 <p className="min-w-0 flex-1 whitespace-pre-line break-words pt-1 text-[0.9375rem] leading-relaxed text-ink">{q.stem}</p>
                 <span
+                  aria-label={`${q.marksAwarded} of ${q.marks} marks, ${tone === "full" ? "full marks" : tone === "part" ? "part marks" : "no marks"}`}
                   className={cn(
-                    "num shrink-0 rounded-full px-2.5 py-1 text-[0.8125rem] font-semibold",
+                    "num inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[0.8125rem] font-semibold",
                     tone === "full"
                       ? "bg-success-soft text-success"
                       : tone === "part"
@@ -126,10 +161,20 @@ function ResultInner() {
                         : "bg-danger-soft text-danger",
                   )}
                 >
+                  <ToneIcon className="size-3.5" strokeWidth={2.4} aria-hidden />
                   {q.marksAwarded}/{q.marks}
                 </span>
               </div>
-              <dl className="mt-4 grid gap-3 text-[0.8125rem] sm:ml-12 md:grid-cols-2">
+              <dl className={cn("mt-4 grid gap-3 text-[0.8125rem] sm:ml-12", !sameAsKey && "md:grid-cols-2")}>
+                {sameAsKey ? (
+                  <div className="flex flex-wrap items-baseline gap-x-2 rounded-[12px] bg-paper px-3.5 py-3">
+                    <dt className="meta-label">Your answer</dt>
+                    <dd className="break-words text-ink">
+                      {q.yourAnswer} <span className="text-mute">(correct)</span>
+                    </dd>
+                  </div>
+                ) : (
+                <>
                 <div className="rounded-[12px] bg-paper px-3.5 py-3">
                   <dt className="meta-label">Your answer</dt>
                   <dd className="mt-1 whitespace-pre-line break-words text-ink">
@@ -142,9 +187,11 @@ function ResultInner() {
                     {q.correctAnswer ?? <span className="text-mute">Graded by examiner</span>}
                   </dd>
                 </div>
+                </>
+                )}
                 {q.feedback && (
                   <div className="rounded-[12px] border border-cobalt/20 bg-tint px-3.5 py-3 md:col-span-2">
-                    <dt className="meta-label text-cobalt">Examiner feedback</dt>
+                    <dt className="meta-label text-accent-ink">Examiner feedback</dt>
                     <dd className="mt-1 text-ink">{q.feedback}</dd>
                   </div>
                 )}

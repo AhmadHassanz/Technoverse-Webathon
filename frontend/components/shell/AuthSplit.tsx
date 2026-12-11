@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { CloudOff, ShieldCheck, Timer } from "lucide-react";
 import { Logo } from "./AppShell";
+import { PixelField, WordReveal } from "@/frontend/components/motion";
 
 const POINTS = [
   { icon: CloudOff, title: "Offline-proof", text: "Answers are kept on the device and sync when the network returns." },
@@ -9,17 +10,19 @@ const POINTS = [
 ];
 
 export function AuthSplit({ headline, children }: { headline: ReactNode; children: ReactNode }) {
+  // Plain-text headlines get the word-by-word reveal.
+  const title = typeof headline === "string" ? <WordReveal parts={[headline]} delay={150} /> : headline;
   return (
     <div className="min-h-screen bg-parchment lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:p-3">
       <aside className="glow-iris relative hidden overflow-hidden rounded-[24px] px-12 py-10 text-lime lg:flex lg:flex-col">
-        <div className="bg-dots-night pointer-events-none absolute inset-0" aria-hidden />
+        <PixelField fade="right" />
         <div className="relative">
           <Logo />
         </div>
 
         <div className="relative mt-[14vh] max-w-[520px]">
           <h1 className="display whitespace-pre-line text-[clamp(2.8rem,4.4vw,4.1rem)] leading-[1.02] text-lime">
-            {headline}
+            {title}
           </h1>
           <p className="mt-5 max-w-[380px] text-[1.0625rem] leading-relaxed text-night-mute">
             A secure examination platform for COMSATS University Lahore.
@@ -41,10 +44,10 @@ export function AuthSplit({ headline, children }: { headline: ReactNode; childre
 
       <div className="relative flex min-h-screen flex-col lg:min-h-0">
         <div className="glow-iris relative overflow-hidden px-5 pb-16 pt-5 text-lime lg:hidden">
-          <div className="bg-dots-night pointer-events-none absolute inset-0" aria-hidden />
+          <PixelField fade="soft" intensity={0.7} />
           <div className="relative">
             <Logo />
-            <h1 className="display mt-9 whitespace-pre-line text-[2.3rem] leading-[1.04] text-lime">{headline}</h1>
+            <h1 className="display mt-9 whitespace-pre-line text-[2.3rem] leading-[1.04] text-lime">{title}</h1>
           </div>
         </div>
         <main className="relative -mt-10 flex flex-1 items-start justify-center px-4 pb-10 sm:px-10 lg:mt-0 lg:items-center lg:py-12">

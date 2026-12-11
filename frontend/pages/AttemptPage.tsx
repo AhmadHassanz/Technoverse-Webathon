@@ -346,7 +346,7 @@ function Workspace({ attemptId }: { attemptId: string }) {
             <span className="rounded-[2px] bg-current" />
             <span className="rounded-[2px] bg-current" />
             <span className="rounded-[2px] bg-current" />
-            <span className="rounded-[2px] bg-current opacity-35" />
+            <span className="rounded-[2px] bg-current opacity-40" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[1.0625rem] font-semibold tracking-[-0.01em]" title={view.examTitle}>
@@ -402,8 +402,11 @@ function Workspace({ attemptId }: { attemptId: string }) {
         </div>
       </header>
 
+      {/* One status rail under the header: connection first, then announcements. Soft tints instead of
+          stacking several saturated bars, so the question still gets the attention. */}
+      <div className="divide-y divide-line border-b border-line bg-surface empty:hidden">
       {offline && (
-        <div className="flex items-center gap-2 bg-danger px-4 py-2 text-[0.8125rem] text-on-danger sm:px-8" role="alert">
+        <div className="flex items-center gap-2 bg-danger-soft px-4 py-2.5 text-[0.875rem] font-medium text-danger sm:px-8" role="alert">
           <WifiOff className="size-4 shrink-0" aria-hidden />
           {outbox.count > 0
             ? `Offline — ${outbox.count} answer${outbox.count === 1 ? "" : "s"} saved on this device. Keep this tab open; your timer continues.`
@@ -411,12 +414,13 @@ function Workspace({ attemptId }: { attemptId: string }) {
         </div>
       )}
       {reconnecting && (
-        <div className="flex items-center gap-2 bg-cobalt px-4 py-2 text-[0.8125rem] text-on-cobalt sm:px-8" role="status">
+        <div className="flex items-center gap-2 bg-tint px-4 py-2.5 text-[0.875rem] font-medium text-accent-ink sm:px-8" role="status">
           <RefreshCw className="size-4 shrink-0 animate-spin" aria-hidden />
           Reconnected — syncing {outbox.count} answer{outbox.count === 1 ? "" : "s"}… You can continue working.
         </div>
       )}
       <AnnouncementBanner items={announcements} dismissed={dismissed} onDismiss={(id) => setDismissed((s) => new Set(s).add(id))} />
+      </div>
 
       <div className={cn("mx-auto max-w-[1440px] gap-8 px-4 py-6 sm:px-8 lg:grid", navRight ? "lg:grid-cols-[minmax(0,1fr)_300px]" : "lg:grid-cols-[300px_minmax(0,1fr)]")}>
         <aside className={cn("hidden lg:block", navRight && "lg:order-2")}>
@@ -513,7 +517,7 @@ function Workspace({ attemptId }: { attemptId: string }) {
         <button
           type="button"
           onClick={() => setNavOpen(true)}
-          className="mt-2 flex h-9 w-full items-center justify-center gap-2 rounded-[10px] text-[0.8125rem] font-medium text-cobalt"
+          className="mt-2 flex h-9 w-full items-center justify-center gap-2 rounded-[10px] text-[0.8125rem] font-medium text-accent-ink"
         >
           <LayoutGrid className="size-4" /> All questions, {answeredCount}/{questions.length} answered
         </button>

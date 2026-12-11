@@ -7,7 +7,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Activity,
@@ -27,6 +27,7 @@ import {
 import { roleHome, useAuth } from "@/frontend/lib/auth";
 import { Logo } from "@/frontend/components/shell/AppShell";
 import { cn } from "@/frontend/lib/utils";
+import { CountUp, PixelField, Reveal, TiltIn, WordReveal } from "@/frontend/components/motion";
 import { useCinematicScroll } from "@/frontend/lib/cinematic";
 
 const NAV = [
@@ -34,6 +35,13 @@ const NAV = [
   { label: "Platform", href: "#platform" },
   { label: "Roles", href: "#roles" },
   { label: "FAQ", href: "#faq" },
+];
+
+const FACTS = [
+  { value: "45 s", label: "Until a dropped connection shows on the live monitor" },
+  { value: "10 min", label: "Most outage time an examiner can give back, never more" },
+  { value: "5 s", label: "Grace after time is up, so a last click still counts" },
+  { value: "3", label: "Question types: single answer, multiple answer, written" },
 ];
 
 const STEPS = [
@@ -87,49 +95,23 @@ const FAQS = [
 
 const WRAP = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
 
-const MOTION_CSS = `
-/* Hero headline: each word rises from below its own clipped box, once, on first paint.
-   Pure CSS, so it needs no script and never flickers. The padding keeps descenders. */
-@keyframes word-rise { from { transform: translateY(110%); } to { transform: none; } }
-.split-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
-.split-word { display: inline-block; animation: word-rise .95s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i) * 60ms + 80ms); }
-@media (prefers-reduced-motion: reduce) { .split-word { animation: none; } }
-
-/* Lenis smooth scroll */
+/* Lenis smooth scroll (teammate's cinematic scroll, frontend/lib/cinematic.ts) */
+const LENIS_CSS = `
 html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 `;
 
-/** A heading split into masked words that rise in one by one.
- *  Screen readers get the sentence once, from the hidden copy. */
-function Words({ text }: { text: string }) {
-  return (
-    <>
-      <span className="sr-only">{text}</span>
-      {text.split(" ").map((w, i) => (
-        <Fragment key={i}>
-          {i > 0 && " "}
-          <span className="split-mask" aria-hidden>
-            <span className="split-word" style={{ "--i": i } as React.CSSProperties}>
-              {w}
-            </span>
-          </span>
-        </Fragment>
-      ))}
-    </>
-  );
-}
 
 /* ------------------------------------------------------------------ */
 
 function Pill({ href, children, tone = "light", className }: { href: string; children: React.ReactNode; tone?: "light" | "ghost"; className?: string }) {
   const styles = {
-    light: "bg-lime text-on-lime hover:bg-lime/85",
+    light: "bg-lime text-on-lime hover:bg-lime/90",
     ghost: "border border-night-line text-lime hover:border-night-mute hover:bg-lime/[0.06]",
   };
   const cls = cn(
-    "inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-base font-medium transition-[background-color,border-color,transform] duration-200 ease-out active:scale-[0.98]",
+    "group inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-base font-medium transition-[background-color,border-color,transform] duration-200 ease-out active:scale-[0.98]",
     styles[tone],
     className,
   );
@@ -139,7 +121,6 @@ function Pill({ href, children, tone = "light", className }: { href: string; chi
     <Link href={href} className={cls}>{children}</Link>
   );
 }
-
 
 /* ---------- the tour's visuals: product pieces built in markup ---------- */
 
@@ -262,8 +243,7 @@ export default function HomePage() {
 
   return (
     <div ref={rootRef} className="min-h-screen bg-parchment text-ink">
-      <style>{MOTION_CSS}</style>
-
+      <style>{LENIS_CSS}</style>
       {/* ============ NAV ============ */}
       <header className="sticky top-0 z-50 bg-night text-lime">
         <div className={cn(WRAP, "flex h-16 items-center justify-between gap-6")}>
@@ -316,19 +296,18 @@ export default function HomePage() {
 
       {/* ============ HERO (charcoal stage) ============ */}
       <section className="glow-iris relative overflow-hidden pb-[24vw] text-lime sm:pb-48 lg:pb-60">
-        {/* one dot layer that moves slower than the page; taller than the section so no edge shows */}
-        <div data-parallax="-0.12" className="bg-dots-night pointer-events-none absolute inset-x-0 top-0 bottom-[-30%]" aria-hidden />
+        <PixelField fade="sides" />
 
         <div className={cn(WRAP, "relative pt-20 text-center sm:pt-24")}>
           <h1 className="display mx-auto max-w-[900px] text-balance text-[clamp(2.7rem,6.4vw,5rem)] leading-[1.02] text-lime">
-            <Words text="Exams that let knowledge speak" />
+            <WordReveal parts={["Exams that let ", { text: "knowledge", className: "text-gradient" }, " speak"]} delay={120} />
           </h1>
-          <p className="animate-rise mx-auto mt-6 max-w-[520px] text-[1.125rem] leading-relaxed text-night-mute [animation-delay:400ms]">
+          <p className="animate-rise mx-auto mt-6 max-w-[520px] text-[1.125rem] leading-relaxed text-night-mute [animation-delay:520ms]">
             Secure online exams that survive bad Wi-Fi and grade every paper fairly.
           </p>
-          <div className="animate-rise mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row [animation-delay:480ms]">
+          <div className="animate-rise mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row [animation-delay:640ms]">
             <Pill href="/login">
-              Log in to ExamCore <ArrowRight className="size-4" />
+              Log in to ExamCore <ArrowRight className="nudge size-4" />
             </Pill>
             <Pill href="#how" tone="ghost">
               See how it works
@@ -338,18 +317,42 @@ export default function HomePage() {
       </section>
 
       {/* ============ SIGNATURE: the real workspace, straddling stage and paper ============ */}
-      <div className={cn(WRAP, "animate-rise relative z-10 -mt-[20vw] sm:-mt-36 lg:-mt-48 [animation-delay:560ms]")}>
-        <figure data-hero-media className="overflow-hidden rounded-[18px] border border-line bg-surface p-1.5 shadow-pop sm:rounded-[22px] sm:p-2">
-          <Image
-            src="/landing/workspace.png"
-            alt="The ExamCore exam workspace: a question with four options, the server timer, the save status and the question navigator."
-            width={1440}
-            height={900}
-            priority
-            className="h-auto w-full rounded-[13px] sm:rounded-[16px]"
-          />
+      <TiltIn className={cn(WRAP, "relative z-10 -mt-[20vw] sm:-mt-36 lg:-mt-48")}>
+        <figure className="animate-rise overflow-hidden rounded-[18px] border border-line bg-surface p-1.5 shadow-pop [animation-delay:760ms] sm:rounded-[22px] sm:p-2">
+          {/* On phones the full desktop screen would shrink to unreadable 9px text, so show a readable
+              crop (timer, save status and the question) at twice the size instead. */}
+          <div className="aspect-square overflow-hidden rounded-[13px] sm:aspect-auto sm:rounded-[16px]">
+            <Image
+              src="/landing/workspace-blue.png"
+              alt="The ExamCore exam workspace: a question with four options, the server timer, the save status and the question navigator."
+              width={1440}
+              height={900}
+              priority
+              sizes="(max-width: 640px) 200vw, 1200px"
+              className="h-auto w-[200%] max-w-none -translate-x-[24.5%] sm:w-full sm:translate-x-0"
+            />
+          </div>
         </figure>
-      </div>
+      </TiltIn>
+
+      {/* ============ FACTS ============ */}
+      <section className={cn(WRAP, "pt-24 sm:pt-32")}>
+        <div className="grid gap-1.5 rounded-[20px] border border-line bg-paper p-1.5 lg:grid-cols-[minmax(0,1.15fr)_repeat(4,minmax(0,1fr))]">
+          <Reveal className="flex flex-col justify-end p-6 sm:p-7">
+            <h2 className="display text-[2rem] leading-[1.08]">Built for exam day</h2>
+          </Reveal>
+          <div className="grid grid-cols-2 gap-1.5 lg:contents">
+            {FACTS.map((f, i) => (
+              <Reveal key={f.label} delay={i * 90} className="flex min-h-[170px] flex-col justify-between rounded-[14px] border border-line bg-surface p-5 sm:p-6">
+                <p className="display whitespace-nowrap text-[2.1rem] leading-none sm:text-[2.6rem]">
+                  <CountUp value={f.value} />
+                </p>
+                <p className="mt-6 text-[0.875rem] leading-snug text-mute">{f.label}</p>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* ============ HOW IT WORKS ============ */}
       {/* The heading holds still on wide screens while the four step cards pile up beside it. */}
@@ -385,9 +388,9 @@ export default function HomePage() {
 
       {/* ============ PLATFORM TOUR (charcoal stage, tabs) ============ */}
       <section id="platform" className="glow-iris relative mt-28 scroll-mt-16 overflow-hidden py-20 text-lime sm:mt-36 sm:py-28">
-        <div className="bg-dots-night pointer-events-none absolute inset-0 opacity-30" aria-hidden />
+        <PixelField fade="soft" intensity={0.6} cell={18} size={9} />
         <div className={cn(WRAP, "relative grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16")}>
-          <div>
+          <Reveal>
             <h2 className="display display-lg text-lime">What makes it hold up</h2>
             <div role="tablist" aria-label="Platform tour" className="scrollbar-none mt-10 flex gap-6 overflow-x-auto border-b border-night-line">
               {TOUR.map((t) => (
@@ -412,7 +415,7 @@ export default function HomePage() {
               <h3 className="display mt-8 text-[1.75rem] text-lime">{active.title}</h3>
               <p className="mt-3 max-w-[460px] text-[1.0625rem] leading-relaxed text-night-mute">{active.text}</p>
             </div>
-          </div>
+          </Reveal>
           <div
             id="tour-panel"
             role="tabpanel"
@@ -428,21 +431,23 @@ export default function HomePage() {
 
       {/* ============ ROLES ============ */}
       <section id="roles" className={cn(WRAP, "scroll-mt-20 pt-28 sm:pt-36")}>
-        <h2 className="display display-lg max-w-[560px]">One platform, three clear roles</h2>
+        <Reveal>
+          <h2 className="display display-lg max-w-[560px]">One platform, three clear roles</h2>
+        </Reveal>
         <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {ROLES.map(({ icon: Icon, role, points }) => (
-            <article key={role} className="flex flex-col rounded-[18px] border border-line bg-surface p-7">
+          {ROLES.map(({ icon: Icon, role, points }, i) => (
+            <Reveal as="article" key={role} delay={i * 110} className="flex flex-col rounded-[18px] border border-line bg-surface p-7">
               <Icon className="size-6 text-mute" strokeWidth={1.5} />
               <h3 className="display mt-8 text-[1.75rem]">{role}</h3>
               <ul className="mt-5 space-y-3 border-t border-line pt-5">
                 {points.map((pt) => (
                   <li key={pt} className="flex items-start gap-3 text-[0.9375rem] text-mute">
-                    <Check className="mt-1 size-4 shrink-0 text-success" strokeWidth={2} />
+                    <Check className="mt-1 size-4 shrink-0 text-accent-ink" strokeWidth={2} />
                     {pt}
                   </li>
                 ))}
               </ul>
-            </article>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -450,8 +455,10 @@ export default function HomePage() {
       {/* ============ FAQ ============ */}
       <section id="faq" className={cn(WRAP, "scroll-mt-20 pt-28 sm:pt-36")}>
         <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-          <h2 className="display display-lg">Questions examiners ask</h2>
-          <div className="border-t border-line">
+          <Reveal>
+            <h2 className="display display-lg">Questions examiners ask</h2>
+          </Reveal>
+          <Reveal delay={120} className="border-t border-line">
             {FAQS.map((f, i) => {
               const isOpen = open === i;
               return (
@@ -469,25 +476,27 @@ export default function HomePage() {
                 </div>
               );
             })}
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* ============ CLOSING STAGE + FOOTER ============ */}
       <section className={cn(WRAP, "pt-28 sm:pt-36")}>
         <div className="glow-iris relative overflow-hidden rounded-[24px] px-6 py-20 text-center text-lime sm:py-28">
-          <div className="bg-dots-night pointer-events-none absolute inset-0" aria-hidden />
+          <PixelField fade="sides" />
+          <Reveal>
           <h2 className="display relative mx-auto max-w-[720px] text-balance text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1.05] text-lime">
             Run exams that hold up under pressure
           </h2>
           <div className="relative mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Pill href="/login">
-              Log in <ArrowRight className="size-4" />
+              Log in <ArrowRight className="nudge size-4" />
             </Pill>
             <Pill href="/verify/C97L57LLPJ" tone="ghost">
               Verify a sample report
             </Pill>
           </div>
+          </Reveal>
         </div>
       </section>
 

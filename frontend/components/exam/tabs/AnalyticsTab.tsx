@@ -17,14 +17,15 @@ function Histogram({ data }: { data: ExamAnalytics["distribution"] }) {
       <div className="flex h-48 items-end gap-2 border-b border-line" role="img" aria-label={`Score distribution: ${data.map((d) => `${d.bucket}%: ${d.count}`).join(", ")}`}>
         {data.map((d) => (
           <div key={d.bucket} className="flex h-full flex-1 flex-col items-center justify-end">
-            <span className="num mb-1 text-[0.6875rem] text-mute">{d.count}</span>
+            {/* Empty bands get no "0" label: the flat baseline already says it, labels would only add noise. */}
+            {d.count > 0 && <span className="num mb-1 text-[0.75rem] text-ink">{d.count}</span>}
             <div className="w-full max-w-10 rounded-t-[3px] bg-cobalt" style={{ height: `${(d.count / max) * 80}%`, minHeight: d.count ? 4 : 1 }} />
           </div>
         ))}
       </div>
       <div className="mt-2 flex gap-2">
         {data.map((d) => (
-          <span key={d.bucket} className="num flex-1 text-center text-[0.625rem] text-mute">
+          <span key={d.bucket} className="num flex-1 text-center text-[0.6875rem] text-mute">
             {d.bucket}
           </span>
         ))}
@@ -37,7 +38,7 @@ function FairnessBars({ data }: { data: ExamAnalytics["fairness"] }) {
   const span = Math.max(10, ...data.map((f) => Math.abs(f.deviationPct)));
   return (
     <div>
-      <div className="grid grid-cols-[minmax(0,7rem)_1fr_4rem] gap-3 text-[0.625rem] text-mute">
+      <div className="grid grid-cols-[minmax(0,7rem)_1fr_4rem] gap-3 text-[0.6875rem] text-mute">
         <span />
         <div className="flex justify-between">
           <span>−{round(span, 0)}% easier</span>
@@ -61,7 +62,7 @@ function FairnessBars({ data }: { data: ExamAnalytics["fairness"] }) {
                   style={f.deviationPct >= 0 ? { width: `${w}%` } : { width: `${w}%`, right: "50%" }}
                 />
               </div>
-              <span className="num text-right text-xs text-cobalt">
+              <span className="num text-right text-xs text-accent-ink">
                 {f.deviationPct > 0 ? "+" : ""}
                 {round(f.deviationPct, 1)}%
               </span>
@@ -86,7 +87,7 @@ export function AnalyticsTab({ exam }: { exam: ExamDetail }) {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
         <StatTile label="Mean score" value={pct(stats.averagePercentage)} note={`${round(stats.average)} of ${exam.totalMarks} marks`} />
         <StatTile label="Median" value={round(stats.median)} note={`of ${exam.totalMarks} marks`} />
         <StatTile label="Highest / lowest" value={`${round(stats.highest)} / ${round(stats.lowest)}`} note="marks" />
@@ -94,10 +95,11 @@ export function AnalyticsTab({ exam }: { exam: ExamDetail }) {
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-        <Card className="p-5 sm:p-6">
+        <Card className="flex flex-col p-5 sm:p-6">
           <h3 className="display display-sm">Score distribution</h3>
           <p className="mt-1 text-xs text-mute">{stats.attempts} scored attempts, 10 equal score bands (% of paper marks)</p>
-          <div className="mt-6">
+          {/* The chart fills the card's height (set by the fairness card next to it) instead of leaving a blank strip. */}
+          <div className="mt-6 flex flex-1 flex-col justify-end">
             <Histogram data={data.distribution} />
           </div>
         </Card>
@@ -112,7 +114,47 @@ export function AnalyticsTab({ exam }: { exam: ExamDetail }) {
         </Card>
       </div>
 
-      <Table>
+      {/* Phones: one card per question, so the question text is readable instead of cut to two words. */}
+      <ul className="space-y-3 md:hidden">
+        {data.questions.map((q, i) => (
+          <li key={q.questionId} className="surface-card p-4">
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-[0.9375rem] leading-snug text-ink">
+                <span className="num text-mute">Q{String(i + 1).padStart(2, "0")} </span>
+                {q.stem}
+              </p>
+              {q.mismatch && (
+                <Badge tone="warning" className="shrink-0">
+                  <CircleAlert className="size-3" /> Mismatch
+                </Badge>
+              )}
+            </div>
+            <dl className="mt-3 grid grid-cols-3 gap-2 text-[0.8125rem]">
+              {[
+                ["Correct", pct(q.correctPct)],
+                ["Skipped", pct(q.skippedPct)],
+                ["Shown", String(q.timesShown)],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-[10px] bg-paper px-2.5 py-2">
+                  <dt className="text-[0.75rem] text-mute">{k}</dt>
+                  <dd className="num text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-[0.8125rem] text-mute">
+              Difficulty: <span className="text-ink">{cap(q.labelledDifficulty)}</span> labelled,{" "}
+              <span className="text-ink">{q.observedDifficulty ? cap(q.observedDifficulty) : "not enough data"}</span> observed
+            </p>
+            {q.mostChosenWrong && (
+              <p className="mt-1 text-[0.8125rem] text-mute">
+                Most chosen wrong: <span className="text-ink">{q.mostChosenWrong.label}</span>, {pct(q.mostChosenWrong.pct)}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <Table className="hidden md:block">
         <THead>
           <tr>
             <Th className="w-[34%]">Question</Th>

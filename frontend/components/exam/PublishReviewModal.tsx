@@ -110,7 +110,7 @@ export function PublishReviewModal({
       ) : (
         <>
           <div className="rounded-[10px] border border-cobalt/30 bg-tint px-5 py-4">
-            <p className="text-[1rem] text-cobalt">
+            <p className="text-[1rem] text-accent-ink">
               {check.summary.poolSize} questions in pool, {check.summary.paperQuestionCount} per paper, {check.summary.paperMarks} marks
             </p>
             <p className="mt-2 text-xs text-mute">

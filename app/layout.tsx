@@ -25,7 +25,7 @@ const geistMono = Geist_Mono({
 const THEME_SCRIPT = `try{var p=JSON.parse(localStorage.getItem("examcore:prefs")||"null");if(p){var d=document.documentElement;if(p.theme)d.dataset.theme=p.theme;if(p.fontScale)d.dataset.font=p.fontScale;}}catch(e){}`;
 
 export const viewport: Viewport = {
-  themeColor: "#1f1e1c",
+  themeColor: "#1f3fd1",
   width: "device-width",
   initialScale: 1,
 };
@@ -52,6 +52,12 @@ export default function RootLayout({
       <head>
         {/* Apply the last-used theme before the first paint (avoids a flash of the wrong theme). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* Without JavaScript nothing would ever "scroll into view": show every section at once. */}
+        <noscript
+          dangerouslySetInnerHTML={{
+            __html: "<style>.reveal,.word-rise{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}</style>",
+          }}
+        />
       </head>
       <body className="min-h-full bg-parchment text-ink">
         <Providers>{children}</Providers>
