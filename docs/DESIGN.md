@@ -1,6 +1,6 @@
 # Design Document — Secure Examination Management System
 
-> Our evaluation script. Fill in as we build; finalize in Stage 5. Sources: `docs/PROBLEM_STATEMENT.md`, `docs/BACKEND_PLAN.md` sections 2, 3, 6, `backend/db/schema.sql`.
+> Our evaluation script. Fill in as we build; finalize in Stage 5. Sources: `docs/PROBLEM_STATEMENT.md`, `backend/db/schema.sql`.
 
 ## 1. Requirements analysis
 | Requirement (brief §) | How we meet it | Status |

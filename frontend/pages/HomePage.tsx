@@ -7,7 +7,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Activity,
@@ -28,6 +28,7 @@ import { roleHome, useAuth } from "@/frontend/lib/auth";
 import { Logo } from "@/frontend/components/shell/AppShell";
 import { cn } from "@/frontend/lib/utils";
 import { CountUp, PixelField, Reveal, TiltIn, WordReveal } from "@/frontend/components/motion";
+import { useCinematicScroll } from "@/frontend/lib/cinematic";
 
 const NAV = [
   { label: "How it works", href: "#how" },
@@ -93,6 +94,13 @@ const FAQS = [
 ];
 
 const WRAP = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
+
+/* Lenis smooth scroll (teammate's cinematic scroll, frontend/lib/cinematic.ts) */
+const LENIS_CSS = `
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+`;
 
 
 /* ------------------------------------------------------------------ */
@@ -223,6 +231,8 @@ export default function HomePage() {
   const [menu, setMenu] = useState(false);
   const [open, setOpen] = useState(0);
   const [tab, setTab] = useState<TourKey>("resilience");
+  const rootRef = useRef<HTMLDivElement>(null);
+  useCinematicScroll(rootRef);
 
   useEffect(() => {
     if (!loading && me) router.replace(roleHome(me.role));
@@ -232,7 +242,8 @@ export default function HomePage() {
   const Visual = VISUALS[active.key];
 
   return (
-    <div className="min-h-screen bg-parchment text-ink">
+    <div ref={rootRef} className="min-h-screen bg-parchment text-ink">
+      <style>{LENIS_CSS}</style>
       {/* ============ NAV ============ */}
       <header className="sticky top-0 z-50 bg-night text-lime">
         <div className={cn(WRAP, "flex h-16 items-center justify-between gap-6")}>
@@ -344,30 +355,35 @@ export default function HomePage() {
       </section>
 
       {/* ============ HOW IT WORKS ============ */}
+      {/* The heading holds still on wide screens while the four step cards pile up beside it. */}
       <section id="how" className={cn(WRAP, "scroll-mt-20 pt-28 sm:pt-36")}>
-        <Reveal className="grid gap-6 lg:grid-cols-2 lg:items-end">
-          <h2 className="display display-lg max-w-[520px]">From question bank to verified report</h2>
-          <p className="max-w-[480px] text-[1.0625rem] leading-relaxed text-mute lg:justify-self-end">
-            One flow for the whole exam, with the hard parts handled for you: the clock, the network and fairness.
-          </p>
-        </Reveal>
-        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map(({ icon: Icon, title, text }, i) => (
-            <Reveal
-              as="li"
-              key={title}
-              delay={i * 110}
-              className="group/step rounded-[18px] border border-line bg-surface p-6 hover:border-line-strong"
-            >
-              <div className="flex items-center justify-between">
-                <Icon className="size-5 text-mute transition-[color,transform] duration-500 ease-out group-hover/step:-rotate-6 group-hover/step:scale-110 group-hover/step:text-accent-ink" strokeWidth={1.6} />
-                <span className="num text-[0.8125rem] text-mute">0{i + 1}</span>
-              </div>
-              <h3 className="display mt-10 text-[1.6rem]">{title}</h3>
-              <p className="mt-2 text-[0.9375rem] leading-relaxed text-mute">{text}</p>
-            </Reveal>
-          ))}
-        </ol>
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <h2 className="display display-lg max-w-[520px]">From question bank to verified report</h2>
+            <p className="mt-6 max-w-[440px] text-[1.0625rem] leading-relaxed text-mute">
+              One flow for the whole exam, with the hard parts handled for you: the clock, the network and fairness.
+            </p>
+          </div>
+          <ol data-stack className="space-y-6">
+            {STEPS.map(({ icon: Icon, title, text }, i) => (
+              <li
+                key={title}
+                data-stack-card
+                style={{ top: `calc(6rem + ${i * 1.25}rem)` }}
+                className="sticky flex min-h-50 origin-top flex-col rounded-[22px] border border-line bg-surface p-7 shadow-pop sm:p-9"
+              >
+                <div data-stack-body className="flex flex-1 flex-col">
+                  <div className="flex items-center justify-between">
+                    <span className="num text-[0.8125rem] text-mute">0{i + 1} / 0{STEPS.length}</span>
+                    <Icon className="size-5 text-mute" strokeWidth={1.6} />
+                  </div>
+                  <h3 className="display mt-auto pt-10 text-[2.2rem] leading-none">{title}</h3>
+                  <p className="mt-3 max-w-[440px] text-[1rem] leading-relaxed text-mute">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       {/* ============ PLATFORM TOUR (charcoal stage, tabs) ============ */}
@@ -470,7 +486,7 @@ export default function HomePage() {
           <PixelField fade="sides" />
           <Reveal>
           <h2 className="display relative mx-auto max-w-[720px] text-balance text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1.05] text-lime">
-            Run exams that <span className="text-gradient">hold up</span> under pressure
+            Run exams that hold up under pressure
           </h2>
           <div className="relative mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Pill href="/login">

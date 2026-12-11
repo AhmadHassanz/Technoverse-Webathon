@@ -58,7 +58,7 @@ export function ThemePicker() {
         <div
           role="listbox"
           aria-label="Theme"
-          className="absolute inset-x-3 top-full z-[80] mt-1 rounded-[16px] border border-line bg-surface p-2 shadow-pop sm:inset-x-auto sm:right-0 sm:mt-2 sm:w-[19rem]"
+          className="animate-pop absolute inset-x-3 top-full z-[80] mt-1 origin-top rounded-[16px] sm:origin-top-right border border-line bg-surface p-2 shadow-pop sm:inset-x-auto sm:right-0 sm:mt-2 sm:w-[19rem]"
         >
           <p className="meta-label px-2.5 pb-1.5 pt-1.5">Choose a theme</p>
           {THEME_OPTIONS.map((t) => (

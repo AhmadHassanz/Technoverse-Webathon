@@ -80,7 +80,7 @@ export function SettingsPopover({
       ref={ref}
       role="dialog"
       aria-label="Workspace settings"
-      className="fixed inset-x-3 bottom-3 z-[85] max-h-[85vh] overflow-y-auto rounded-[10px] border border-line bg-surface p-5 shadow-[0_24px_60px_-30px_rgba(19,40,70,0.5)] sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[340px]"
+      className="animate-sheet sm:animate-pop fixed inset-x-3 bottom-3 z-[85] sm:origin-top-right max-h-[85vh] overflow-y-auto rounded-[10px] border border-line bg-surface p-5 shadow-[0_24px_60px_-30px_rgba(19,40,70,0.5)] sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[340px]"
     >
       <div className="flex items-center justify-between">
         <p className="display text-[1.35rem]">Settings</p>

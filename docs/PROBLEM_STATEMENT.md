@@ -73,7 +73,7 @@ Teams choose their own implementation, data model and interface design.
 - **5.5 Participant-defined challenge.**
 
 Solutions must be functional, relevant and demonstrable; explain design decisions and trade-offs. Quality over quantity.
-**Our choice: 5.3 (heartbeat outage detection + examiner-approved compensation) and 5.2 (difficulty blueprint + paper fairness analytics).** See `docs/BACKEND_PLAN.md`.
+**Our choice: 5.3 (heartbeat outage detection + examiner-approved compensation) and 5.2 (difficulty blueprint + paper fairness analytics).** Details in `docs/DESIGN.md`.
 
 ## 06 Technical requirements & constraints
 - **Security & privacy:** server-side authorization. Protect credentials, answer keys, personal info and exam records. No private data via public endpoints or reports.

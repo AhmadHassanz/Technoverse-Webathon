@@ -672,7 +672,7 @@ export function Modal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center overflow-y-auto bg-overlay backdrop-blur-[3px] sm:items-start sm:px-4 sm:py-[6vh]">
+    <div className="animate-fade fixed inset-0 z-[80] flex items-end justify-center overflow-y-auto bg-overlay backdrop-blur-[3px] sm:items-start sm:px-4 sm:py-[6vh]">
       <button
         type="button"
         aria-label="Close dialog"
@@ -685,7 +685,8 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={labelledBy}
         className={cn(
-          "animate-rise relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-[22px] border border-line bg-surface p-6 pb-8 shadow-pop sm:max-h-none sm:overflow-visible sm:rounded-[20px] sm:p-8",
+          // phones: a sheet sliding up from the bottom edge; wider screens: a centred dialog that pops in
+          "animate-sheet sm:animate-pop relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-[22px] border border-line bg-surface p-6 pb-8 shadow-pop sm:max-h-none sm:overflow-visible sm:rounded-[20px] sm:p-8",
           widths[width],
         )}
       >
@@ -736,9 +737,11 @@ export function Drawer({
       : side === "left"
         ? "inset-y-0 left-0 h-full w-full max-w-md border-r"
         : "inset-y-0 right-0 h-full w-full max-w-lg border-l";
+  // the panel slides in from the edge it is attached to
+  const entrance = side === "bottom" ? "animate-sheet" : side === "left" ? "animate-slide-left" : "animate-slide-right";
 
   return (
-    <div className="fixed inset-0 z-[75] flex bg-overlay backdrop-blur-[3px]">
+    <div className="animate-fade fixed inset-0 z-[75] flex bg-overlay backdrop-blur-[3px]">
       <button
         type="button"
         aria-label="Close panel"
@@ -752,6 +755,7 @@ export function Drawer({
         aria-label={typeof title === "string" ? title : undefined}
         className={cn(
           "relative flex flex-col border-line bg-surface shadow-pop",
+          entrance,
           positions,
           widthClass,
         )}

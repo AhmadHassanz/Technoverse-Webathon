@@ -437,10 +437,10 @@ export function AppShell({ role, children }: { role: Role; children: React.React
               <button
                 type="button"
                 aria-label="Close navigation"
-                className="absolute inset-0 bg-overlay backdrop-blur-[2px]"
+                className="animate-fade absolute inset-0 bg-overlay backdrop-blur-[2px]"
                 onClick={() => setMobileOpen(false)}
               />
-              <div className="animate-rise relative h-full w-[280px] max-w-[85vw]">
+              <div className="animate-slide-left relative h-full w-[280px] max-w-[85vw]">
                 <button
                   type="button"
                   aria-label="Close navigation"
