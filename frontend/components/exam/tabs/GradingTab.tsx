@@ -34,9 +34,10 @@ export function GradingTab({ exam }: { exam: ExamDetail }) {
     if (!item) return;
     const m = marks[item.aqId] ?? (item.marksAwarded !== null ? String(item.marksAwarded) : "");
     const f = feedback[item.aqId] ?? item.feedback ?? "";
-    const parsed = gradeSchema.safeParse({ marksAwarded: num(m), feedback: f });
+    const input = { marksAwarded: num(m), feedback: f };
+    const parsed = gradeSchema.safeParse(input);
     if (!parsed.success) {
-      setFields(zodFields(parsed.error));
+      setFields(zodFields(parsed.error, input));
       return;
     }
     if (parsed.data.marksAwarded > item.marks) {
@@ -94,7 +95,7 @@ export function GradingTab({ exam }: { exam: ExamDetail }) {
                 <ul className="mt-2 space-y-2">
                   {items.slice(i + 1, i + 4).map((x) => (
                     <li key={x.aqId}>
-                      <button type="button" className="text-left text-[0.8125rem] text-ink hover:text-cobalt" onClick={() => setIndex(items.indexOf(x))}>
+                      <button type="button" className="text-left text-[0.8125rem] text-ink hover:text-accent-ink" onClick={() => setIndex(items.indexOf(x))}>
                         {x.candidateName}
                         <span className="block text-xs text-mute">Question {x.position}{x.marksAwarded !== null ? `, ${x.marksAwarded}/${x.marks}` : ""}</span>
                       </button>

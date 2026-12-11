@@ -62,7 +62,7 @@ function VerifyInner() {
               <p className="mt-2 text-sm text-mute">No connection to the server. Try again in a moment.</p>
               <button
                 type="button"
-                className="mt-4 text-sm font-medium text-cobalt hover:underline"
+                className="mt-4 text-sm font-medium text-accent-ink hover:underline"
                 onClick={() => {
                   setLoaded(null);
                   setRetry((r) => r + 1);
@@ -122,9 +122,9 @@ function VerifyInner() {
                 </div>
               </dl>
 
-              <p className="mt-2 text-[0.8125rem] text-cobalt">
+              <p className="mt-2 text-[0.8125rem] text-mute">
                 Verification code:{" "}
-                <span className="num">{code.toUpperCase()}</span>
+                <span className="num text-ink">{code.toUpperCase()}</span>
               </p>
             </>
           ) : (
@@ -139,8 +139,8 @@ function VerifyInner() {
                 No issued report matches this code. Check the code printed on the report and
                 try again. Verification only confirms reports issued by this institution.
               </p>
-              <p className="mt-4 text-[0.8125rem] text-cobalt">
-                Code checked: <span className="num">{code.toUpperCase() || "—"}</span>
+              <p className="mt-4 text-[0.8125rem] text-mute">
+                Code checked: <span className="num text-ink">{code.toUpperCase() || "—"}</span>
               </p>
             </>
           )}
@@ -164,12 +164,12 @@ function VerifyInner() {
               onChange={(e) => setTyped(e.target.value)}
               placeholder="e.g. C97L57LLPJ"
               maxLength={40}
-              className="num h-11 w-full rounded-md border border-line bg-surface px-3.5 uppercase text-ink focus:border-cobalt"
+              className="num h-11 w-full rounded-[10px] border border-line bg-surface px-3.5 text-ink placeholder:font-sans placeholder:text-mute focus:border-cobalt [&:not(:placeholder-shown)]:uppercase"
             />
           </div>
           <button
             type="submit"
-            className="h-11 rounded-md border border-cobalt bg-cobalt px-6 text-[0.9rem] font-medium text-on-cobalt hover:bg-cobalt-deep"
+            className="h-11 shrink-0 rounded-full border border-cobalt bg-cobalt px-6 text-[0.9375rem] font-medium text-on-cobalt hover:bg-cobalt-deep"
           >
             Verify
           </button>

@@ -36,7 +36,7 @@ function Segmented<T extends string>({
             role="radio"
             aria-checked={value === o.value}
             onClick={() => onChange(o.value)}
-            className={cn("h-8 rounded-[5px] text-[0.8125rem]", value === o.value ? "bg-surface font-medium text-cobalt" : "text-mute hover:text-ink")}
+            className={cn("h-8 rounded-[5px] text-[0.8125rem]", value === o.value ? "bg-surface font-medium text-accent-ink" : "text-mute hover:text-ink")}
           >
             {o.label}
           </button>

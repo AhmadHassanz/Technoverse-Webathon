@@ -9,7 +9,7 @@ import { Field, Input } from "@/frontend/components/ui";
 import { AuthSplit } from "@/frontend/components/shell/AuthSplit";
 import { roleHome, useAuth } from "@/frontend/lib/auth";
 import { errorMessage, toApiError } from "@/frontend/lib/api-client";
-import { zodFields } from "@/frontend/lib/forms";
+import { PASSWORD_RULE, passwordError, zodFields } from "@/frontend/lib/forms";
 import { signupSchema } from "@/shared/validation";
 
 export default function SignupPage() {
@@ -57,7 +57,7 @@ export default function SignupPage() {
             id="fullName"
             name="fullName"
             autoComplete="name"
-            placeholder="Ayesha Khan"
+            placeholder="e.g. Ayesha Khan"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             invalid={Boolean(errors.fullName)}
@@ -82,15 +82,14 @@ export default function SignupPage() {
         <Field
           label="Password"
           htmlFor="password"
-          hint="At least 8 characters, with a letter and a number."
-          error={errors.password}
+          hint={PASSWORD_RULE}
+          error={passwordError(errors.password)}
         >
           <Input
             id="password"
             name="password"
             type="password"
             autoComplete="new-password"
-            placeholder="••••••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             invalid={Boolean(errors.password)}

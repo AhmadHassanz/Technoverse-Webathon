@@ -14,9 +14,9 @@ import { loginSchema } from "@/shared/validation";
 
 // Real seeded demo accounts (password Demo@1234), so judges can try each role.
 const DEMO_ACCOUNTS = [
-  { role: "admin", label: "Admin", email: "admin@demo.com", icon: ShieldUser },
-  { role: "examiner", label: "Examiner", email: "examiner@demo.com", icon: UserCog },
-  { role: "candidate", label: "Candidate", email: "ali@demo.com", icon: BookOpenCheck },
+  { role: "admin", label: "Admin", note: "Users and access", email: "admin@demo.com", icon: ShieldUser },
+  { role: "examiner", label: "Examiner", note: "Build and grade", email: "examiner@demo.com", icon: UserCog },
+  { role: "candidate", label: "Candidate", note: "Take an exam", email: "ali@demo.com", icon: BookOpenCheck },
 ];
 
 export default function LoginPage() {
@@ -96,7 +96,6 @@ export default function LoginPage() {
             type={show ? "text" : "password"}
             className="pr-11"
             autoComplete="current-password"
-            placeholder="••••••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             invalid={Boolean(error || fields.password)}
@@ -134,18 +133,20 @@ export default function LoginPage() {
           <span className="h-px flex-1 bg-line" />
         </div>
         <div className="mt-4 grid grid-cols-3 gap-2.5">
-          {DEMO_ACCOUNTS.map(({ role, label, email, icon: Icon }) => (
+          {DEMO_ACCOUNTS.map(({ role, label, note, email, icon: Icon }) => (
             <button
               key={role}
               type="button"
               disabled={busy}
               onClick={() => void submit(email, "Demo@1234")}
-              className="group flex flex-col items-center gap-2 rounded-[16px] border border-line bg-surface px-2 py-4 text-[0.875rem] font-medium text-ink transition-[color,background-color,border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-card disabled:opacity-50"
+              aria-label={`Log in as the demo ${label.toLowerCase()}`}
+              className="group flex flex-col items-center rounded-[16px] border border-line bg-transparent px-2 pb-3.5 pt-4 text-center text-ink transition-[background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:bg-sand disabled:opacity-50"
             >
-              <span className="flex size-9 items-center justify-center rounded-full bg-paper text-ink transition-colors duration-200 group-hover:bg-cobalt group-hover:text-on-cobalt">
-                <Icon className="size-[18px]" />
+              <span className="flex size-9 items-center justify-center rounded-full border border-line-strong text-ink transition-colors duration-200 group-hover:border-transparent group-hover:bg-cobalt group-hover:text-on-cobalt">
+                <Icon className="size-[17px]" strokeWidth={1.75} />
               </span>
-              {label}
+              <span className="mt-2.5 text-[0.9375rem] font-semibold leading-none">{label}</span>
+              <span className="mt-1.5 text-[0.75rem] leading-tight text-mute">{note}</span>
             </button>
           ))}
         </div>

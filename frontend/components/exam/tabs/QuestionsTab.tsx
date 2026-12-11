@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Check, CircleAlert, Loader2, Lock } from "lucide-react";
-import { Button, Card, Field, Input, ProgressBar, Select, Skeleton } from "@/frontend/components/ui";
+import { Button, Card, DifficultyBadge, Field, Input, ProgressBar, Select, Skeleton } from "@/frontend/components/ui";
 import { TYPE_LABEL } from "@/frontend/components/exam/QuestionEditor";
 import { apiPut, errorMessage, toApiError } from "@/frontend/lib/api-client";
 import { num, zodFields } from "@/frontend/lib/forms";
@@ -174,7 +174,7 @@ export function QuestionsTab({ exam, onChanged }: { exam: ExamDetail; onChanged:
                   const added = inPool.has(item.id);
                   return (
                     <li key={item.id} className="flex items-start gap-3 border-b border-line-soft py-3.5 last:border-b-0">
-                      <span className="num w-6 shrink-0 pt-0.5 text-[0.8125rem] text-cobalt">{pad2(i + 1)}</span>
+                      <span className="num w-6 shrink-0 pt-0.5 text-[0.8125rem] text-accent-ink">{pad2(i + 1)}</span>
                       <div className="min-w-0 flex-1">
                         <p className="line-clamp-2 text-[0.9rem] text-ink">{item.stem}</p>
                         <p className="mt-1.5 text-xs text-mute">
@@ -232,7 +232,7 @@ export function QuestionsTab({ exam, onChanged }: { exam: ExamDetail; onChanged:
                         aria-label={`Move question ${i + 1} up`}
                         disabled={i === 0}
                         onClick={() => move(i, -1)}
-                        className="rounded p-0.5 text-mute hover:text-cobalt disabled:opacity-25"
+                        className="rounded p-0.5 text-mute hover:text-accent-ink disabled:opacity-25"
                       >
                         <ArrowUp className="size-3.5" />
                       </button>
@@ -241,7 +241,7 @@ export function QuestionsTab({ exam, onChanged }: { exam: ExamDetail; onChanged:
                         aria-label={`Move question ${i + 1} down`}
                         disabled={i === pool.length - 1}
                         onClick={() => move(i, 1)}
-                        className="rounded p-0.5 text-mute hover:text-cobalt disabled:opacity-25"
+                        className="rounded p-0.5 text-mute hover:text-accent-ink disabled:opacity-25"
                       >
                         <ArrowDown className="size-3.5" />
                       </button>
@@ -251,7 +251,7 @@ export function QuestionsTab({ exam, onChanged }: { exam: ExamDetail; onChanged:
                   <span className="min-w-0 flex-1 truncate text-[0.9rem] text-ink" title={item.stem}>
                     {item.stem}
                   </span>
-                  <span className="hidden text-xs text-mute sm:inline">{cap(item.difficulty)}</span>
+                  <DifficultyBadge level={item.difficulty} className="hidden sm:inline-flex" />
                   <span className="num w-16 text-right text-xs text-mute">{item.marks} marks</span>
                   {editable && (
                     <button

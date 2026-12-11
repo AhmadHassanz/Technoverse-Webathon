@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button, Card, Checkbox, Field, Input, Textarea } from "@/frontend/components/ui";
 import { toApiError, errorMessage } from "@/frontend/lib/api-client";
-import { toLocalInput } from "@/frontend/lib/format";
+import { fmtLongDateTime, toLocalInput, tzLabel } from "@/frontend/lib/format";
 import { num, zodFields } from "@/frontend/lib/forms";
 import { useToast } from "@/frontend/lib/toast";
 import { examSchema } from "@/shared/validation";
@@ -82,7 +82,7 @@ export function ExamForm({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const parsed = examSchema.safeParse({
+    const input = {
       title: values.title,
       instructions: values.instructions,
       startAt: toIso(values.startAt),
@@ -92,9 +92,10 @@ export function ExamForm({
       passMarks: num(values.passMarks),
       shuffleQuestions: values.shuffleQuestions,
       shuffleOptions: values.shuffleOptions,
-    });
+    };
+    const parsed = examSchema.safeParse(input);
     if (!parsed.success) {
-      setFields(zodFields(parsed.error));
+      setFields(zodFields(parsed.error, input));
       return;
     }
     setFields({});
@@ -112,18 +113,22 @@ export function ExamForm({
 
   const windowMin =
     values.startAt && values.endAt ? Math.round((Date.parse(values.endAt) - Date.parse(values.startAt)) / 60000) : NaN;
+  // The native date picker prints the browser's locale (11/24/2026 01:10 PM). Echo the value in the
+  // app's one date style underneath, so nobody reads 11/12 as the 11th of December.
+  const tz = tzLabel();
+  const echo = (v: string) => (v && !Number.isNaN(Date.parse(v)) ? `${fmtLongDateTime(toIso(v))}${tz ? ` ${tz}` : ""}` : undefined);
 
   return (
     <form onSubmit={submit} noValidate>
       <fieldset disabled={readOnly || busy} className="space-y-6">
         <Card className="space-y-5 p-5 sm:p-7">
-          <h2 className="meta-label">Basics</h2>
+          <h2 className="text-[1rem] font-semibold text-ink">Basics</h2>
           <Field label="Exam title" htmlFor="ex-title" error={fields.title}>
             <Input
               id="ex-title"
               value={values.title}
               onChange={(e) => set("title", e.target.value)}
-              placeholder="Database Systems - Midterm"
+              placeholder="e.g. Database Systems - Midterm"
               maxLength={120}
               invalid={Boolean(fields.title)}
             />
@@ -139,7 +144,7 @@ export function ExamForm({
               id="ex-instructions"
               value={values.instructions}
               onChange={(e) => set("instructions", e.target.value)}
-              placeholder="Answer all questions. Calculators are not allowed."
+              placeholder="e.g. Answer all questions. Calculators are not allowed."
               maxLength={5000}
               invalid={Boolean(fields.instructions)}
             />
@@ -147,9 +152,9 @@ export function ExamForm({
         </Card>
 
         <Card className="space-y-5 p-5 sm:p-7">
-          <h2 className="meta-label">Schedule</h2>
+          <h2 className="text-[1rem] font-semibold text-ink">Schedule</h2>
           <div className="grid gap-5 md:grid-cols-3">
-            <Field label="Opens at" htmlFor="ex-start" error={fields.startAt}>
+            <Field label="Opens at" htmlFor="ex-start" hint={echo(values.startAt)} error={fields.startAt}>
               <Input
                 id="ex-start"
                 type="datetime-local"
@@ -158,7 +163,7 @@ export function ExamForm({
                 invalid={Boolean(fields.startAt)}
               />
             </Field>
-            <Field label="Closes at" htmlFor="ex-end" error={fields.endAt}>
+            <Field label="Closes at" htmlFor="ex-end" hint={echo(values.endAt)} error={fields.endAt}>
               <Input
                 id="ex-end"
                 type="datetime-local"
@@ -192,7 +197,7 @@ export function ExamForm({
         </Card>
 
         <Card className="space-y-5 p-5 sm:p-7">
-          <h2 className="meta-label">Marks &amp; paper</h2>
+          <h2 className="text-[1rem] font-semibold text-ink">Marks &amp; paper</h2>
           <div className="grid gap-5 md:grid-cols-2">
             <Field label="Total marks" htmlFor="ex-total" hint="Must equal the marks of each candidate's paper." error={fields.totalMarks}>
               <Input

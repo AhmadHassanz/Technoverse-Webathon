@@ -134,7 +134,7 @@ export function ImportModal({
   const steps = ["Choose CSV", "Review dry run", "Import"];
 
   const stepper = (
-    <ol className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] text-cobalt" aria-label="Import steps">
+    <ol className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] text-accent-ink" aria-label="Import steps">
       {steps.map((label, i) => (
         <li key={label} className="flex items-center gap-3">
           <span className={cn("inline-flex items-center gap-1.5", step === i + 1 && "font-medium")} aria-current={step === i + 1 ? "step" : undefined}>
@@ -244,8 +244,8 @@ export function ImportModal({
               dragging && "border-cobalt",
             )}
           >
-            <FileText className="size-7 text-cobalt" strokeWidth={1.5} />
-            <span className="mt-4 text-[1.0625rem] text-cobalt">
+            <FileText className="size-7 text-accent-ink" strokeWidth={1.5} />
+            <span className="mt-4 text-[1.0625rem] text-accent-ink">
               {busy ? "Running dry run…" : "Drag a CSV here or choose a file"}
             </span>
             <span className="mt-3 text-xs text-mute">UTF-8, CSV only, up to 1 MB, max 500 rows</span>
@@ -259,11 +259,11 @@ export function ImportModal({
           <div className="grid grid-cols-3 gap-4 rounded-[10px] border border-cobalt/30 bg-tint px-5 py-5">
             <div>
               <p className="meta-label">Total</p>
-              <p className="num mt-2 text-[1.75rem] text-cobalt">{dry.totalRows}</p>
+              <p className="num mt-2 text-[1.75rem] text-accent-ink">{dry.totalRows}</p>
             </div>
             <div>
               <p className="meta-label">Ready</p>
-              <p className="num mt-2 text-[1.75rem] text-cobalt">{dry.validRows}</p>
+              <p className="num mt-2 text-[1.75rem] text-accent-ink">{dry.validRows}</p>
             </div>
             <div>
               <p className="meta-label">Errors</p>
@@ -319,7 +319,7 @@ export function ImportModal({
             {done.result.created} added, {done.result.skipped} already existed, {done.result.errors.length} skipped
           </p>
           <div className="mt-6 rounded-md border border-cobalt/30 bg-tint px-4 py-3.5">
-            <p className="num text-sm text-cobalt">{fileName}</p>
+            <p className="num text-sm text-accent-ink">{fileName}</p>
             <p className="mt-1 text-xs text-mute">Completed {fmtDateTime(done.at)}</p>
           </div>
         </>

@@ -4,23 +4,27 @@ import { useMemo, useState } from "react";
 import { ImportModal } from "@/frontend/components/ImportModal";
 import {
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
+  BookOpenCheck,
   FileUp,
+  GraduationCap,
   Loader2,
   Search,
+  UserCheck,
   UserPlus,
+  Users,
 } from "lucide-react";
 import { PageHeader } from "@/frontend/components/shell/PageHeader";
 import {
   Button,
-  Card,
   ConfirmModal,
   EmptyState,
   ErrorState,
   Field,
   Input,
+  KpiCard,
   Modal,
+  Pager,
+  ProgressBar,
   Select,
   Skeleton,
   Table,
@@ -44,10 +48,26 @@ const roleOptions: { value: Role; label: string }[] = [
   { value: "admin", label: "Administrator" },
 ];
 
+/** Active / Inactive: filled or hollow dot plus the word, never colour alone. */
+function StatusDot({ active }: { active: boolean }) {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-2 text-[0.8125rem] text-ink">
+      <span className={active ? "size-2 rounded-full border border-ink bg-ink" : "size-2 rounded-full border border-mute bg-transparent"} />
+      {active ? "Active" : "Inactive"}
+    </span>
+  );
+}
+
+const ROLE_POWERS: Record<Role, string> = {
+  admin: "Administrators can create accounts, deactivate anyone and change every role.",
+  examiner: "Examiners can build exams, see their candidates' answers and publish results.",
+  candidate: "Candidates can only take the exams they are enrolled in and see their own results.",
+};
+
 const roleTitle = (role: Role) =>
   role === "admin" ? "Administrator" : role === "examiner" ? "Examiner" : "Candidate";
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 25;
 const EMPTY_FORM = { fullName: "", email: "", password: "", role: "candidate" as Role };
 
 export default function AdminUsersPage() {
@@ -105,13 +125,64 @@ export default function AdminUsersPage() {
     }
   }
 
-  async function updateRole(user: User, role: Role) {
+  // A role change is a permission change: it is never applied straight from the dropdown.
+  const [pendingRole, setPendingRole] = useState<{ user: User; role: Role } | null>(null);
+  const [roleBusy, setRoleBusy] = useState(false);
+
+  function askRole(user: User, role: Role) {
     if (user.id === me?.id) {
       toast("You cannot change your own role.", "danger");
       return;
     }
-    const updated = await patchUser(user, { role });
-    if (updated) toast(`${updated.fullName} is now ${roleTitle(role).toLowerCase()}.`);
+    if (role !== user.role) setPendingRole({ user, role });
+  }
+
+  async function confirmRole() {
+    if (!pendingRole) return;
+    setRoleBusy(true);
+    const updated = await patchUser(pendingRole.user, { role: pendingRole.role });
+    setRoleBusy(false);
+    setPendingRole(null);
+    if (updated) toast(`${updated.fullName} is now ${roleTitle(updated.role).toLowerCase()}.`);
+  }
+
+  // Plain render helpers (not components), so React keeps the same element between renders.
+  function roleSelect(user: User, disabled: boolean) {
+    return (
+      <div className="relative inline-flex items-center">
+        <select
+          aria-label={`Role for ${user.fullName}`}
+          value={user.role}
+          disabled={disabled}
+          onChange={(e) => askRole(user, e.target.value as Role)}
+          className="h-9 cursor-pointer appearance-none rounded-full border border-line bg-surface py-1 pl-3 pr-8 text-[0.875rem] text-ink hover:border-line-strong disabled:cursor-default disabled:border-transparent disabled:bg-transparent disabled:pl-0"
+        >
+          <option value="candidate">Candidate</option>
+          <option value="examiner">Examiner</option>
+          <option value="admin">Administrator</option>
+        </select>
+        {!disabled && <ChevronDown className="pointer-events-none absolute right-3 size-3.5 text-mute" />}
+      </div>
+    );
+  }
+
+  function accessAction(user: User, isSelf: boolean) {
+    if (isSelf) {
+      return (
+        <button
+          type="button"
+          onClick={() => toast("Your account is protected. Another administrator can change it.", "info")}
+          className="inline-flex h-9 items-center text-[0.8125rem] text-mute hover:text-ink hover:underline"
+        >
+          Your account
+        </button>
+      );
+    }
+    return (
+      <Button variant={user.isActive ? "secondary" : "primary"} size="sm" onClick={() => setPendingToggle(user)}>
+        {user.isActive ? "Deactivate" : "Activate"}
+      </Button>
+    );
   }
 
   async function submitCreate(e: React.FormEvent) {
@@ -163,20 +234,24 @@ export default function AdminUsersPage() {
         }
       />
 
-      <Card className="flex flex-wrap items-center gap-x-8 gap-y-3 px-7 py-5">
-        <p className="text-[1.125rem] text-cobalt">
-          <span className="num">{users.length}</span> accounts
-        </p>
-        <p className="text-[1.125rem] text-success">
-          <span className="num">{active}</span> active
-        </p>
-        <p className="text-[1.125rem] text-mute">
-          <span className="num">{inactive}</span> inactive
-        </p>
-        <p className="text-[0.8125rem] text-mute sm:ml-auto">
-          {counts.admin} administrators, {counts.examiner} examiners, {counts.candidate} candidates
-        </p>
-      </Card>
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
+        <KpiCard
+          label="Accounts"
+          value={users.length}
+          icon={<Users />}
+          note={`${counts.admin} administrator${counts.admin === 1 ? "" : "s"}`}
+        />
+        <KpiCard
+          label="Active"
+          value={active}
+          icon={<UserCheck />}
+          tone="success"
+          note={`${inactive} deactivated`}
+          footer={<ProgressBar value={active} total={users.length} tone="cobalt" label="Share of active accounts" />}
+        />
+        <KpiCard label="Examiners" value={counts.examiner} icon={<GraduationCap />} tone="tint" note="Create and grade exams" />
+        <KpiCard label="Candidates" value={counts.candidate} icon={<BookOpenCheck />} tone="sky" note="Sit examinations" />
+      </div>
 
       <div className="mt-7 grid gap-4 md:grid-cols-[1.6fr_1fr_1fr] md:items-end">
         <Field label="Search users" htmlFor="user-search">
@@ -234,7 +309,30 @@ export default function AdminUsersPage() {
           <EmptyState title="No accounts yet" description="Create the first user or import a CSV." />
         ) : (
         <>
-        <Table className="rounded-[10px]">
+        {/* Phones: one card per account, so name, role, status and the action all stay on screen. */}
+        <ul className="space-y-3 md:hidden">
+          {rows.map((user) => {
+            const isSelf = user.id === me?.id;
+            return (
+              <li key={user.id} className="surface-card p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-ink">{user.fullName}</p>
+                    <p className="truncate text-[0.8125rem] text-mute">{user.email}</p>
+                  </div>
+                  <StatusDot active={user.isActive} />
+                </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line-soft pt-3">
+                  {roleSelect(user, isSelf)}
+                  {accessAction(user, isSelf)}
+                </div>
+              </li>
+            );
+          })}
+          {rows.length === 0 && <li className="py-10 text-center text-sm text-mute">No accounts match this search.</li>}
+        </ul>
+
+        <Table className="hidden rounded-[10px] md:block">
           <THead>
             <tr>
               <Th className="w-[22%]">Name</Th>
@@ -253,52 +351,14 @@ export default function AdminUsersPage() {
                   <Td className="font-medium text-ink">{user.fullName}</Td>
                   <Td className="text-mute">{user.email}</Td>
                   <Td>
-                    <div className="relative inline-flex items-center">
-                      <select
-                        aria-label={`Role for ${user.fullName}`}
-                        value={user.role}
-                        disabled={isSelf}
-                        onChange={(e) => void updateRole(user, e.target.value as Role)}
-                        className="cursor-pointer appearance-none bg-transparent py-1 pr-5 text-[0.875rem] text-ink disabled:cursor-default"
-                      >
-                        <option value="candidate">Candidate</option>
-                        <option value="examiner">Examiner</option>
-                        <option value="admin">Administrator</option>
-                      </select>
-                      <ChevronDown className="pointer-events-none absolute right-0 size-3 text-mute" />
-                    </div>
+                    {roleSelect(user, isSelf)}
                   </Td>
                   <Td>
-                    <span className="inline-flex items-center gap-2 text-[0.8125rem] text-ink">
-                      <span
-                        className={
-                          user.isActive
-                            ? "size-2 rounded-full border border-ink bg-ink"
-                            : "size-2 rounded-full border border-mute bg-transparent"
-                        }
-                      />
-                      {user.isActive ? "Active" : "Inactive"}
-                    </span>
+                    <StatusDot active={user.isActive} />
                   </Td>
-                  <Td className="num text-[0.8125rem] text-mute">{fmtDate(user.createdAt)}</Td>
+                  <Td className="text-[0.8125rem] text-mute">{fmtDate(user.createdAt)}</Td>
                   <Td>
-                    {isSelf ? (
-                      <button
-                        type="button"
-                        onClick={() => toast("Your account is protected. Another administrator can change it.", "info")}
-                        className="text-[0.8125rem] text-cobalt hover:underline"
-                      >
-                        View protected account
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setPendingToggle(user)}
-                        className="text-[0.8125rem] text-cobalt hover:underline"
-                      >
-                        {user.isActive ? "Deactivate" : "Activate"}
-                      </button>
-                    )}
+                    {accessAction(user, isSelf)}
                   </Td>
                 </Tr>
               );
@@ -313,32 +373,7 @@ export default function AdminUsersPage() {
           </tbody>
         </Table>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-[0.8125rem] text-mute">
-            Showing {filtered.length === 0 ? 0 : safePage * PAGE_SIZE + 1}–
-            {Math.min(filtered.length, (safePage + 1) * PAGE_SIZE)} of {filtered.length} users
-          </p>
-          <div className="flex gap-3">
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={safePage === 0}
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
-            >
-              <ChevronLeft className="size-3.5" />
-              Previous
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={safePage >= pageCount - 1}
-              onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
-            >
-              Next
-              <ChevronRight className="size-3.5" />
-            </Button>
-          </div>
-        </div>
+        <Pager className="mt-5" page={safePage} pageSize={PAGE_SIZE} total={filtered.length} noun="users" onPage={setPage} />
         </>
         )}
       </div>
@@ -422,13 +457,31 @@ export default function AdminUsersPage() {
           </Field>
 
           <div className="rounded-md border border-cobalt/20 bg-tint px-4 py-3.5">
-            <p className="text-[0.8125rem] font-medium text-cobalt">Secure activation</p>
+            <p className="text-[0.8125rem] font-medium text-accent-ink">Secure activation</p>
             <p className="mt-1 text-[0.8125rem] leading-relaxed text-ink/80">
               Passwords are kept by the auth service, never in our own tables. The role can be changed later.
             </p>
           </div>
         </form>
       </Modal>
+
+      <ConfirmModal
+        open={Boolean(pendingRole)}
+        onClose={() => setPendingRole(null)}
+        eyebrow="Role change"
+        title={pendingRole ? `Make ${pendingRole.user.fullName} ${pendingRole.role === "admin" ? "an" : "a"} ${roleTitle(pendingRole.role).toLowerCase()}?` : ""}
+        description={
+          pendingRole
+            ? `${pendingRole.user.fullName.split(" ")[0]} is ${pendingRole.user.role === "admin" ? "an" : "a"} ${roleTitle(pendingRole.user.role).toLowerCase()} today. ${ROLE_POWERS[pendingRole.role]} The change applies the next time they load a page.`
+            : ""
+        }
+        warning={pendingRole?.role === "admin" ? "This gives full control of the platform" : undefined}
+        warningDetail={pendingRole?.role === "admin" ? "Only promote people who manage accounts for the institution." : undefined}
+        confirmLabel={pendingRole ? `Make ${roleTitle(pendingRole.role).toLowerCase()}` : "Change role"}
+        tone={pendingRole?.role === "admin" ? "danger" : "primary"}
+        onConfirm={() => void confirmRole()}
+        busy={roleBusy}
+      />
 
       <ConfirmModal
         open={Boolean(pendingToggle && pendingToggle.isActive)}
@@ -462,7 +515,7 @@ export default function AdminUsersPage() {
         }
       >
         <div className="rounded-md border border-cobalt/20 bg-tint px-4 py-3.5">
-          <p className="text-[0.8125rem] font-medium text-cobalt">
+          <p className="text-[0.8125rem] font-medium text-accent-ink">
             Existing role: {pendingToggle ? roleTitle(pendingToggle.role) : "—"}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-ink/75">

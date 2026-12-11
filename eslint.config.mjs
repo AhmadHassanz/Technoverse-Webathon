@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Reference UI kit kept in the repo folder for design ideas only (not part of the app).
+    "shadcn-ui-kit-dashboard-main/**",
   ]),
 ]);
 

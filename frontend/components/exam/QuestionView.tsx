@@ -45,7 +45,7 @@ export function QuestionView({
           </span>
           <span className="text-[0.8125rem] font-medium text-mute">of {total}</span>
         </p>
-        <span className="rounded-full bg-tint px-3 py-1 text-[0.6875rem] font-semibold text-cobalt">
+        <span className="rounded-full bg-tint px-3 py-1 text-[0.75rem] font-semibold text-accent-ink">
           {question.marks} mark{question.marks === 1 ? "" : "s"}, {TYPE_TEXT[question.type]}
         </span>
       </div>
@@ -63,7 +63,7 @@ export function QuestionView({
             value={answer.textAnswer}
             maxLength={MAX_TEXT}
             onChange={(e) => onChange({ textAnswer: e.target.value })}
-            className="mt-2 min-h-56 w-full resize-y rounded-[14px] border border-line bg-paper px-4 py-3.5 text-[1rem] leading-relaxed text-ink transition-[border-color,box-shadow] focus:border-cobalt focus:shadow-[0_0_0_4px_var(--tint)] focus:outline-none"
+            className="mt-2 min-h-56 w-full resize-y rounded-[14px] border border-line bg-surface px-4 py-3.5 text-[1rem] leading-relaxed text-ink transition-[border-color,box-shadow] focus:border-cobalt focus:shadow-[0_0_0_4px_var(--tint)] focus:outline-none"
           />
           <p className="mt-1 text-right text-xs text-mute">
             <span className="num">{answer.textAnswer.length}</span> / {MAX_TEXT} characters
@@ -100,23 +100,25 @@ export function QuestionView({
                     className={cn(
                       "num flex size-9 shrink-0 items-center justify-center text-[0.875rem] font-semibold transition-colors",
                       multi ? "rounded-[10px]" : "rounded-full",
-                      checked ? "bg-cobalt text-on-cobalt" : "bg-sand text-mute group-hover:bg-tint group-hover:text-cobalt",
+                      checked ? "bg-cobalt text-on-cobalt" : "bg-sand text-mute group-hover:bg-tint group-hover:text-accent-ink",
                     )}
                   >
-                    {checked ? <Check className="size-4" strokeWidth={3} /> : String.fromCharCode(65 + i)}
+                    {/* The letter stays visible when chosen, so "I picked B" is never lost. */}
+                    {String.fromCharCode(65 + i)}
                   </span>
                   <span className="flex-1 text-[1rem] leading-snug text-ink">{o.label}</span>
+                  {checked && <Check className="size-5 shrink-0 text-accent-ink" strokeWidth={2.5} aria-hidden />}
                 </label>
               );
             })}
           </div>
           {multi && answer.selectedOptionIds.length > 0 && (
-            <button type="button" className="mt-3 text-xs text-cobalt hover:underline" onClick={() => onChange({ selectedOptionIds: [] })}>
+            <button type="button" className="mt-3 text-xs text-accent-ink hover:underline" onClick={() => onChange({ selectedOptionIds: [] })}>
               Clear selection
             </button>
           )}
           {!multi && answer.selectedOptionIds.length > 0 && (
-            <button type="button" className="mt-3 text-xs text-cobalt hover:underline" onClick={() => onChange({ selectedOptionIds: [] })}>
+            <button type="button" className="mt-3 text-xs text-accent-ink hover:underline" onClick={() => onChange({ selectedOptionIds: [] })}>
               Clear answer
             </button>
           )}
@@ -136,7 +138,7 @@ export function QuestionView({
           <Flag className="size-4" aria-hidden />
           {answer.flagged ? "Flagged for review" : "Flag for review"}
         </button>
-        <span className="text-xs text-mute">{answer.flagged ? "You'll see it in the submit check." : "Not flagged"}</span>
+        {answer.flagged && <span className="text-xs text-mute">You will see it in the submit check.</span>}
       </div>
     </section>
   );
